@@ -28,6 +28,7 @@ export default {
         description: newPost.description,
         profilePhoto: newPost.profilePhoto,
         imageUrl: newPost.imageUrl,
+        imageUrls: newPost.imageUrls,
       });
     },
   },

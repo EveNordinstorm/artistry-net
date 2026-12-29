@@ -65,6 +65,7 @@ export default {
       :profilePhoto="product.profilePhoto"
       :title="product.title"
       :imageUrl="product.imageUrl"
+      :imageUrls="product.imageUrls"
       :price="product.price"
       :productId="product.id"
       :canDelete="currentUser && product.userName === currentUser.userName"

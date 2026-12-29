@@ -1,29 +1,32 @@
 <script>
 import axios from "../axios";
+import ImagePicker from "./ImagePicker.vue";
 
 export default {
   name: "CreateProduct",
+  components: { ImagePicker },
   data() {
     return {
       title: "",
-      imageUrlFile: "",
+      images: [],
       price: "",
       message: "",
     };
   },
   methods: {
-    handleFileUpload(event) {
-      this.imageUrlFile = event.target.files[0];
-    },
     clearForm() {
       this.title = "";
-      this.imageUrlFile = "";
+      this.images = [];
       this.price = "";
-      this.$refs.fileInput.value = "";
     },
     async createProduct() {
       if (!sessionStorage.getItem("authToken")) {
         this.$store.commit("showAccountToast", "list products");
+        return;
+      }
+
+      if (!this.images.length) {
+        this.message = "Please add at least one image.";
         return;
       }
 
@@ -32,10 +35,11 @@ export default {
 
         const formData = new FormData();
         formData.append("Title", this.title);
-        formData.append("ImageUrl", this.imageUrlFile);
+        this.images.forEach((image) => formData.append("ImageUrl", image));
         formData.append("Price", formattedPrice);
 
         const response = await axios.post("/products", formData, {
+          timeout: 60000, // Several photos can take a while to upload
           headers: {
             "Content-Type": "multipart/form-data",
           },
@@ -77,21 +81,11 @@ export default {
       </div>
     </div>
     <div class="my-3">
-      <label
-        for="profilePhoto"
+      <p
         class="block text-md font-medium leading-6 text-gray-900 dark:text-white mb-1"
-        >Product Image:</label
+        >Product images:</p
       >
-      <div
-        class="flex bg-white dark:bg-blue-900 rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md ps-3 py-1"
-      >
-        <input
-          class="block min-w-0 flex-1 border-0 bg-transparent py-1.5 pl-1 text-gray-900 dark:text-white focus:ring-0 sm:text-sm sm:leading-6"
-          ref="fileInput"
-          type="file"
-          @change="handleFileUpload"
-        />
-      </div>
+      <ImagePicker v-model="images" />
     </div>
     <div class="my-3 mt-5">
       <label

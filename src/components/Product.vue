@@ -1,8 +1,11 @@
 <script>
 import axios from "../axios";
+import ImageCarousel from "./ImageCarousel.vue";
+import { resolveImages } from "../utilities/images";
 
 export default {
   name: "Product",
+  components: { ImageCarousel },
   props: {
     userName: {
       type: String,
@@ -19,6 +22,10 @@ export default {
     imageUrl: {
       type: String,
       required: true,
+    },
+    imageUrls: {
+      type: Array,
+      default: null,
     },
     price: {
       type: Number,
@@ -44,6 +51,12 @@ export default {
     };
   },
   computed: {
+    images() {
+      return resolveImages({
+        imageUrls: this.imageUrls,
+        imageUrl: this.imageUrl,
+      });
+    },
     formattedPrice() {
       return new Intl.NumberFormat("en-GB", {
         style: "currency",
@@ -107,9 +120,9 @@ export default {
         >
       </div>
       <p class="text-black dark:text-white pt-3 text-xl">{{ title }}</p>
-      <img
-        class="w-96 h-96 border-2 border-gray-200 rounded-lg object-cover mt-5"
-        :src="imageUrl"
+      <ImageCarousel
+        v-if="images.length"
+        :images="images"
         alt="product photo"
       />
       <div class="inline-block bg-blue-700 rounded-full my-3 mr-3">

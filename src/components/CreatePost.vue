@@ -1,23 +1,21 @@
 <script>
 import axios from "../axios";
+import ImagePicker from "./ImagePicker.vue";
 
 export default {
   name: "CreatePost",
+  components: { ImagePicker },
   data() {
     return {
       description: "",
-      imageUrlFile: null,
+      images: [],
       message: "",
     };
   },
   methods: {
-    handleFileUpload(event) {
-      this.imageUrlFile = event.target.files[0];
-    },
     clearForm() {
       this.description = "";
-      this.imageUrlFile = null;
-      this.$refs.fileInput.value = "";
+      this.images = [];
     },
     async createPost() {
       if (!sessionStorage.getItem("authToken")) {
@@ -28,11 +26,10 @@ export default {
       try {
         const formData = new FormData();
         formData.append("description", this.description);
-        if (this.imageUrlFile) {
-          formData.append("ImageUrl", this.imageUrlFile);
-        }
+        this.images.forEach((image) => formData.append("ImageUrl", image));
 
         const response = await axios.post("/posts", formData, {
+          timeout: 60000, // Several photos can take a while to upload
           headers: {
             "Content-Type": "multipart/form-data",
           },
@@ -56,6 +53,7 @@ export default {
             imageUrl: `${import.meta.env.VITE_API_BASE_URL}${
               createdPostData.imageUrl
             }`,
+            imageUrls: createdPostData.imageUrls,
             postDateTime: createdPostData.postDateTime,
           });
         } else {
@@ -90,21 +88,11 @@ export default {
       </div>
     </div>
     <div class="my-3">
-      <label
-        for="imageUrl"
+      <p
         class="block text-md font-medium leading-6 text-gray-900 dark:text-white mb-1"
-        >Add an optional image</label
+        >Add optional images</p
       >
-      <div
-        class="flex bg-white dark:bg-blue-900 rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md ps-3 py-1"
-      >
-        <input
-          class="block min-w-0 flex-1 border-0 bg-transparent py-1.5 pl-1 text-gray-900 dark:text-white focus:ring-0 sm:text-sm sm:leading-6"
-          ref="fileInput"
-          type="file"
-          @change="handleFileUpload"
-        />
-      </div>
+      <ImagePicker v-model="images" />
     </div>
     <div class="flex justify-end">
       <button

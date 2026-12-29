@@ -71,6 +71,7 @@ export default {
       :postDateTime="post.postDateTime"
       :description="post.description"
       :imageUrl="post.imageUrl"
+      :imageUrls="post.imageUrls"
       :postId="post.id"
       :canDelete="false"
     />

@@ -100,6 +100,7 @@ export default {
           description: newPost.description,
           profilePhoto: newPost.profilePhoto,
           imageUrl: newPost.imageUrl,
+          imageUrls: newPost.imageUrls,
           postDateTime: new Date().toISOString(),
         },
         date: new Date(),
@@ -130,6 +131,7 @@ export default {
             description: newShare.postDetails.description,
             profilePhoto: newShare.postDetails.profilePhoto,
             imageUrl: newShare.postDetails.imageUrl,
+            imageUrls: newShare.postDetails.imageUrls,
             postDateTime: newShare.postDetails.postDateTime,
           },
           shareDateTime: new Date(newShare.shareDateTime).toISOString(),
@@ -173,6 +175,7 @@ export default {
         :postDateTime="item.data.postDateTime"
         :description="item.data.description"
         :imageUrl="item.data.imageUrl"
+        :imageUrls="item.data.imageUrls"
         :canDelete="currentUser && item.data.userName === currentUser.userName"
         @postDeleted="handlePostDeleted"
         @shareCreated="handleShareCreated"
@@ -190,6 +193,7 @@ export default {
         :originalPostDateTime="item.data.postDetails.postDateTime"
         :originalPostDescription="item.data.postDetails.description"
         :originalPostImageUrl="item.data.postDetails.imageUrl"
+        :originalPostImageUrls="item.data.postDetails.imageUrls"
         :canDelete="currentUser && item.data.userName === currentUser.userName"
         @postDeleted="handlePostDeleted"
         @shareCreated="handleShareCreated"

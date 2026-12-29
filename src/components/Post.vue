@@ -1,10 +1,13 @@
 <script>
 import axios from "../axios";
+import ImageCarousel from "./ImageCarousel.vue";
+import { resolveImages } from "../utilities/images";
 
 const PREVIEW_COMMENTS = 2;
 
 export default {
   name: "Post",
+  components: { ImageCarousel },
   props: {
     userName: {
       type: String,
@@ -24,6 +27,10 @@ export default {
     },
     imageUrl: {
       type: String,
+      default: null,
+    },
+    imageUrls: {
+      type: Array,
       default: null,
     },
     postId: {
@@ -53,6 +60,12 @@ export default {
   },
 
   computed: {
+    images() {
+      return resolveImages({
+        imageUrls: this.imageUrls,
+        imageUrl: this.imageUrl,
+      });
+    },
     formattedDateTime() {
       if (!this.postDateTime) return "Invalid Date";
       const date = new Date(this.postDateTime);
@@ -257,6 +270,7 @@ export default {
                           shareData.originalPost.imageUrl
                         }`
                       : null,
+                    imageUrls: shareData.originalPost.imageUrls,
                     postDateTime: shareData.originalPost.postDateTime,
                   },
                   shareDateTime: shareData.shareDateTime,
@@ -465,12 +479,7 @@ export default {
         {{ formattedDateTime }}
       </p>
       <p class="text-black dark:text-white pt-3">{{ description }}</p>
-      <img
-        v-if="imageUrl && !imageUrl.endsWith('/images/posts/')"
-        class="w-96 h-96 border-2 border-gray-200 rounded-lg object-cover mt-5"
-        :src="imageUrl"
-        alt="post photo"
-      />
+      <ImageCarousel v-if="images.length" :images="images" alt="post photo" />
 
       <div class="flex flex-wrap items-center gap-x-2">
         <button

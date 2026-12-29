@@ -15,6 +15,7 @@ export default {
     originalPostDateTime: { type: String, required: true },
     originalPostDescription: { type: String, required: true },
     originalPostImageUrl: { type: String, required: true },
+    originalPostImageUrls: { type: Array, default: null },
     originalPostId: { type: Number },
   },
   data() {
@@ -71,6 +72,7 @@ export default {
       :postDateTime="originalPostDateTime"
       :description="originalPostDescription"
       :imageUrl="originalPostImageUrl"
+      :imageUrls="originalPostImageUrls"
       :postId="originalPostId"
     />
   </div>

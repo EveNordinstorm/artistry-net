@@ -225,6 +225,7 @@ export default {
               :profilePhoto="constructAbsoluteUrl(product.profilePhoto)"
               :title="product.title"
               :imageUrl="constructAbsoluteUrl(product.imageUrl)"
+              :imageUrls="product.imageUrls"
               :price="product.price"
               :productId="product.id"
             />
@@ -245,6 +246,7 @@ export default {
               :userName="item.data.userName"
               :profilePhoto="constructAbsoluteUrl(item.data.profilePhoto)"
               :imageUrl="constructAbsoluteUrl(item.data.imageUrl)"
+              :imageUrls="item.data.imageUrls"
               :description="item.data.description"
               :postId="item.data.id"
               :postDateTime="item.data.postDateTime"
@@ -262,6 +264,7 @@ export default {
               :originalPostImageUrl="
                 constructAbsoluteUrl(item.data.originalPost.imageUrl)
               "
+              :originalPostImageUrls="item.data.originalPost.imageUrls"
               :originalPostDescription="item.data.originalPost.description"
               :originalPostId="item.data.originalPost.id"
               :originalPostDateTime="item.data.originalPost.postDateTime"

@@ -278,6 +278,7 @@ export default {
             :profilePhoto="product.profilePhoto"
             :title="product.title"
             :imageUrl="product.imageUrl"
+            :imageUrls="product.imageUrls"
             :price="product.price"
             :productId="product.id"
             :canDelete="
@@ -307,6 +308,7 @@ export default {
             :postDateTime="item.data.postDateTime"
             :description="item.data.description"
             :imageUrl="item.data.imageUrl"
+            :imageUrls="item.data.imageUrls"
             :postId="item.data.id"
             :canDelete="
               currentUser && item.data.userName === currentUser.userName
@@ -326,6 +328,7 @@ export default {
             :originalPostDateTime="item.data.postDetails.postDateTime"
             :originalPostDescription="item.data.postDetails.description"
             :originalPostImageUrl="item.data.postDetails.imageUrl"
+            :originalPostImageUrls="item.data.postDetails.imageUrls"
             :originalPostId="item.data.postDetails.id"
             @postDeleted="removePost(item.data.postDetails.id)"
             @shareRemoved="removeShare(item.data.id)"
