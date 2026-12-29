@@ -44,6 +44,9 @@ export default {
     },
   },
   watch: {
+    "form.userName"() {
+      this.errors.userName = "";
+    },
     "form.password"() {
       this.errors.password = "";
     },
@@ -98,6 +101,7 @@ export default {
       return valid;
     },
     async register() {
+      this.message = "";
       if (!this.validateFields()) {
         return;
       }
@@ -112,13 +116,11 @@ export default {
           formData.append("profilePhoto", this.profilePhotoFile);
         }
 
-        const response = await axios.post("/account/register", formData, {
+        await axios.post("/account/register", formData, {
           headers: {
             "Content-Type": "multipart/form-data",
           },
         });
-
-        this.message = response.data.message || "Registration successful";
 
         try {
           const loginResponse = await axios.post("/account/login", {
@@ -145,9 +147,13 @@ export default {
             (loginError.response?.data?.message || loginError.message);
         }
       } catch (error) {
-        this.message =
-          "Registration failed: " +
-          (error.response?.data?.message || error.message);
+        const reason = error.response?.data?.message || error.message;
+        if (/username.*taken/i.test(reason)) {
+          this.errors.userName = reason;
+          this.$refs.userName.focus();
+        } else {
+          this.message = "Registration failed: " + reason;
+        }
       }
     },
   },
@@ -175,13 +181,20 @@ export default {
             class="dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
             type="text"
             id="registerUserName"
+            ref="userName"
+            aria-describedby="registerUserNameError"
             autocomplete="username"
             placeholder="Create a unique one-word username"
             v-model="form.userName"
             required
           />
         </div>
-        <p v-if="errors.userName" class="my-2 text-red-500">
+        <p
+          v-if="errors.userName"
+          id="registerUserNameError"
+          role="alert"
+          class="my-2 text-red-600 dark:text-red-400"
+        >
           {{ errors.userName }}
         </p>
       </div>
@@ -204,7 +217,9 @@ export default {
             required
           />
         </div>
-        <p v-if="errors.email" class="my-2 text-red-500">{{ errors.email }}</p>
+        <p v-if="errors.email" class="my-2 text-red-600 dark:text-red-400">
+          {{ errors.email }}
+        </p>
       </div>
       <div class="my-3">
         <label
@@ -247,7 +262,7 @@ export default {
             <span v-if="rule.met" class="sr-only">(done)</span>
           </li>
         </ul>
-        <p v-if="errors.password" class="my-2 text-red-500">
+        <p v-if="errors.password" class="my-2 text-red-600 dark:text-red-400">
           {{ errors.password }}
         </p>
       </div>
@@ -267,7 +282,10 @@ export default {
             @change="handleFileUpload"
           />
         </div>
-        <p v-if="errors.profilePhoto" class="my-2 text-red-500">
+        <p
+          v-if="errors.profilePhoto"
+          class="my-2 text-red-600 dark:text-red-400"
+        >
           {{ errors.profilePhoto }}
         </p>
       </div>
@@ -287,7 +305,9 @@ export default {
             v-model="form.bio"
           ></textarea>
         </div>
-        <p v-if="errors.bio" class="my-2 text-red-500">{{ errors.bio }}</p>
+        <p v-if="errors.bio" class="my-2 text-red-600 dark:text-red-400">
+          {{ errors.bio }}
+        </p>
       </div>
       <div class="flex justify-center">
         <button
@@ -300,8 +320,8 @@ export default {
     </form>
     <p
       v-if="message"
-      role="status"
-      class="text-center text-gray-900 dark:text-white"
+      role="alert"
+      class="text-center text-red-600 dark:text-red-400"
     >
       {{ message }}
     </p>
