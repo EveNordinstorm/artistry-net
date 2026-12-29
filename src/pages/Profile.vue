@@ -186,8 +186,7 @@ export default {
     const authToken = sessionStorage.getItem("authToken");
     const userData = JSON.parse(sessionStorage.getItem("userData"));
     if (!authToken || !userData) {
-      alert("Register an account to create a profile."); // Show alert if not logged in
-      return; // Exit early if no auth token
+      return;
     }
     if (userData?.userName) {
       this.currentUser = {

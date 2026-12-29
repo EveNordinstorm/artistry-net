@@ -70,10 +70,10 @@ export default {
       }
     },
 
-    getAuthToken(showAlert = false) {
+    getAuthToken(action) {
       const token = sessionStorage.getItem("authToken");
-      if (!token && showAlert) {
-        alert("Account required to perform this action.");
+      if (!token && action) {
+        this.$store.commit("showAccountToast", action);
         return null;
       }
       return token;
@@ -81,7 +81,7 @@ export default {
 
     // Toggle like
     async toggleLike() {
-      const token = this.getAuthToken(true); // Show alert if token is missing
+      const token = this.getAuthToken("like posts");
       if (!token) return;
 
       try {
@@ -96,7 +96,7 @@ export default {
             { postId: this.postId },
             {
               headers: { Authorization: `Bearer ${token}` },
-            }
+            },
           );
           if (response.status === 200) this.liked = true;
         }
@@ -132,7 +132,7 @@ export default {
         return;
       }
 
-      const token = this.getAuthToken(true); // Show alert if token is missing
+      const token = this.getAuthToken("share posts");
       if (!token) {
         return; // Exit if no token available
       }
@@ -148,7 +148,7 @@ export default {
 
           if (response.status === 200 || response.status === 204) {
             this.shared = false;
-            alert("Post unshared");
+            this.$store.commit("showToast", "Post unshared");
             this.$emit("shareRemoved", this.postId);
           } else {
             console.error("Failed to unshare the post");
@@ -161,12 +161,12 @@ export default {
               headers: {
                 Authorization: `Bearer ${token}`,
               },
-            }
+            },
           );
 
           if (response.status === 200) {
             this.shared = true;
-            alert("Post shared");
+            this.$store.commit("showToast", "Post shared");
 
             const shareId = response.data.id;
             if (!shareId) {
@@ -237,7 +237,7 @@ export default {
             headers: {
               Authorization: `Bearer ${token}`,
             },
-          }
+          },
         );
         this.shared = response.data.isSharedByUser;
       } catch (error) {
@@ -247,7 +247,7 @@ export default {
 
     // Toggle save
     async toggleSave() {
-      const token = this.getAuthToken(true); // Show alert if token is missing
+      const token = this.getAuthToken("save posts");
       if (!token) return;
 
       try {
@@ -262,7 +262,7 @@ export default {
             { postId: this.postId },
             {
               headers: { Authorization: `Bearer ${token}` },
-            }
+            },
           );
           if (response.status === 200) this.saved = true;
         }
@@ -311,7 +311,7 @@ export default {
 
     // Add comment
     async addComment() {
-      const token = this.getAuthToken(true); // Show alert if token is missing
+      const token = this.getAuthToken("comment on posts");
       if (!token) return;
 
       try {
@@ -322,12 +322,12 @@ export default {
           },
           {
             headers: { Authorization: `Bearer ${token}` },
-          }
+          },
         );
 
         if (response.status === 200) {
           const commentsResponse = await axios.get(
-            `/posts/${this.postId}/comments`
+            `/posts/${this.postId}/comments`,
           );
           this.comments = commentsResponse.data;
           this.newComment = "";

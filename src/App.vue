@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import NavBar from "./components/NavBar.vue";
 import LeftBar from "./components/LeftBar.vue";
+import Toast from "./components/Toast.vue";
 
 const leftBarOpen = ref(false);
 
@@ -20,6 +21,7 @@ const toggleLeftbar = () => {
     <div class="content-container">
       <router-view></router-view>
     </div>
+    <Toast />
   </div>
 </template>
 
@@ -37,12 +39,12 @@ body {
 
 /* CONTENT CONTAINER BREAKPOINTS */
 .content-container {
-  padding-top: 8rem;
+  padding-top: 5.5rem;
   margin-left: 2rem;
   margin-right: 2rem;
 }
 
-@media only screen and (min-width: 600px) {
+@media only screen and (min-width: 640px) {
   .content-container {
     padding-top: 6rem;
     margin-left: 18rem;

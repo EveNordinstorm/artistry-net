@@ -32,6 +32,11 @@ export default {
   methods: {
     ...mapActions(["setFollowing", "setFollowerCounts"]),
     async toggleFollow() {
+      if (!sessionStorage.getItem("authToken")) {
+        this.$store.commit("showAccountToast", "follow people");
+        return;
+      }
+
       try {
         const token = sessionStorage.getItem("authToken");
         const decodedToken = decodeToken(token);

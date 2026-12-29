@@ -15,6 +15,11 @@ export default {
       this.imageUrlFile = event.target.files[0];
     },
     async createPost() {
+      if (!sessionStorage.getItem("authToken")) {
+        this.$store.commit("showAccountToast", "publish posts");
+        return;
+      }
+
       try {
         const formData = new FormData();
         formData.append("description", this.description);
@@ -91,7 +96,7 @@ export default {
         class="flex bg-white dark:bg-blue-900 rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md ps-3 py-1"
       >
         <input
-          class="block flex-1 border-0 bg-transparent py-1.5 pl-1 text-gray-900 dark:text-white focus:ring-0 sm:text-sm sm:leading-6"
+          class="block min-w-0 flex-1 border-0 bg-transparent py-1.5 pl-1 text-gray-900 dark:text-white focus:ring-0 sm:text-sm sm:leading-6"
           type="file"
           @change="handleFileUpload"
         />

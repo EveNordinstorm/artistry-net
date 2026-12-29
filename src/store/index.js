@@ -16,9 +16,23 @@ const store = createStore({
       followerCounts: {},
       followingStates: {},
       followerCounts: {},
+      toast: null,
     };
   },
   mutations: {
+    showToast(state, message) {
+      state.toast = { id: Date.now(), message, requiresAccount: false };
+    },
+    showAccountToast(state, action) {
+      state.toast = {
+        id: Date.now(),
+        message: `You need an account to ${action}.`,
+        requiresAccount: true,
+      };
+    },
+    hideToast(state) {
+      state.toast = null;
+    },
     setLoginState(state, isLoggedIn) {
       state.isLoggedIn = isLoggedIn;
     },
@@ -43,7 +57,7 @@ const store = createStore({
       state.followingStates[userName] = isFollowing;
       sessionStorage.setItem(
         "followingStates",
-        JSON.stringify(state.followingStates)
+        JSON.stringify(state.followingStates),
       );
     },
     setFollowerCounts(state, { userName, counts }) {

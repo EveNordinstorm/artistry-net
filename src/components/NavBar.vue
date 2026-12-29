@@ -93,9 +93,9 @@ export default {
 <template>
   <header class="antialiased">
     <nav
-      class="pointer-events-none fixed z-50 w-full border-gray-200 px-4 lg:px-6 py-2.5"
+      class="fixed z-50 h-16 w-full border-b border-gray-200 bg-white px-4 py-2 dark:border-gray-700 dark:bg-gray-900 sm:pointer-events-none sm:h-auto sm:border-b-0 sm:bg-transparent sm:py-2.5 dark:sm:bg-transparent lg:px-6"
     >
-      <div class="flex flex-wrap justify-between">
+      <div class="flex justify-between sm:flex-wrap">
         <div class="pointer-events-auto flex justify-start items-center">
           <button
             @click="$emit('toggle-leftbar')"
@@ -122,19 +122,19 @@ export default {
           <a href="/" class="flex mr-4">
             <img
               src="../assets/Artistry-net_logo-red.png"
-              class="mr-3 h-28 dark:hidden"
+              class="mr-3 h-12 dark:hidden sm:h-28"
               alt="Artistry Net Logo Light"
             />
             <img
               src="../assets/Artistry-net_logo-blue.png"
-              class="mr-3 h-28 hidden dark:block"
+              class="mr-3 h-12 hidden dark:block sm:h-28"
               alt="Artistry Net Logo Dark"
             />
           </a>
         </div>
 
         <div
-          class="pointer-events-auto flex items-start self-start mt-3 ml-auto space-x-2"
+          class="pointer-events-auto flex items-start self-start ml-auto sm:mt-3 space-x-2"
         >
           <!-- Dark Mode Button -->
           <button

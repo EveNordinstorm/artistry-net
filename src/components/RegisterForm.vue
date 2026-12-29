@@ -2,8 +2,20 @@
 import axios from "../axios";
 import { mapActions } from "vuex";
 
+const PASSWORD_RULES = [
+  { label: "at least 6 characters", test: (value) => value.length >= 6 },
+  { label: "an uppercase letter", test: (value) => /[A-Z]/.test(value) },
+  { label: "a lowercase letter", test: (value) => /[a-z]/.test(value) },
+  { label: "a number", test: (value) => /[0-9]/.test(value) },
+  {
+    label: "a symbol, like @ or !",
+    test: (value) => /[^a-zA-Z0-9]/.test(value),
+  },
+];
+
 export default {
-  name: "Register",
+  name: "RegisterForm",
+  emits: ["success"],
   data() {
     return {
       form: {
@@ -23,15 +35,27 @@ export default {
       },
     };
   },
+  computed: {
+    passwordRules() {
+      return PASSWORD_RULES.map(({ label, test }) => ({
+        label,
+        met: test(this.form.password),
+      }));
+    },
+  },
+  watch: {
+    "form.password"() {
+      this.errors.password = "";
+    },
+  },
   methods: {
     ...mapActions(["login"]),
     handleFileUpload(event) {
       this.profilePhotoFile = event.target.files[0];
-      this.errors.profilePhoto = ""; // Clear error if file is selected
+      this.errors.profilePhoto = "";
     },
     validateFields() {
       let valid = true;
-      // Reset errors
       this.errors = {
         userName: "",
         email: "",
@@ -40,7 +64,6 @@ export default {
         profilePhoto: "",
       };
 
-      // Validate username
       const usernamePattern = /^[a-zA-Z0-9_-]{3,16}$/;
       if (!usernamePattern.test(this.form.userName)) {
         this.errors.userName =
@@ -48,26 +71,25 @@ export default {
         valid = false;
       }
 
-      // Validate email
       const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailPattern.test(this.form.email)) {
         this.errors.email = "Please enter a valid email address.";
         valid = false;
       }
 
-      // Validate password
-      if (this.form.password.length < 6) {
-        this.errors.password = "Password must be at least 6 characters long.";
+      const missing = this.passwordRules.filter((rule) => !rule.met);
+      if (missing.length) {
+        this.errors.password = `Your password still needs ${missing
+          .map((rule) => rule.label)
+          .join("; ")}.`;
         valid = false;
       }
 
-      // Validate bio
       if (!this.form.bio) {
         this.errors.bio = "Bio is required.";
         valid = false;
       }
 
-      // Validate profile photo
       if (!this.profilePhotoFile) {
         this.errors.profilePhoto = "Profile photo is required.";
         valid = false;
@@ -77,7 +99,7 @@ export default {
     },
     async register() {
       if (!this.validateFields()) {
-        return; // Stop registration if validation fails
+        return;
       }
 
       try {
@@ -98,7 +120,6 @@ export default {
 
         this.message = response.data.message || "Registration successful";
 
-        // Automatically log in the user
         try {
           const loginResponse = await axios.post("/account/login", {
             userName: this.form.userName,
@@ -117,7 +138,7 @@ export default {
           sessionStorage.setItem("userData", JSON.stringify(userData));
 
           await this.login(userData);
-          this.$router.push("/");
+          this.$emit("success");
         } catch (loginError) {
           this.message =
             "Login failed: " +
@@ -134,21 +155,16 @@ export default {
 </script>
 
 <template>
-  <div class="register">
-    <h2
-      class="font-bold text-2xl text-center text-blue-700 dark:text-blue-300 mb-5"
-    >
-      Register
-    </h2>
+  <div>
     <p
-      class="dark:text-white font-medium text-center bg-gray-100 dark:bg-gray-800 rounded-lg p-3"
+      class="dark:text-white font-medium text-center bg-gray-100 dark:bg-gray-700 rounded-lg p-3"
     >
       Create an Artistry Net account below. <br />Express yourself!
     </p>
     <form @submit.prevent="register">
       <div class="my-3">
         <label
-          for="userName"
+          for="registerUserName"
           class="dark:text-white block text-md font-medium leading-6 text-gray-900"
           >Username:</label
         >
@@ -158,7 +174,8 @@ export default {
           <input
             class="dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
             type="text"
-            id="userName"
+            id="registerUserName"
+            autocomplete="username"
             placeholder="Create a unique one-word username"
             v-model="form.userName"
             required
@@ -170,7 +187,7 @@ export default {
       </div>
       <div class="my-3">
         <label
-          for="email"
+          for="registerEmail"
           class="dark:text-white block text-md font-medium leading-6 text-gray-900"
           >Email:</label
         >
@@ -180,7 +197,8 @@ export default {
           <input
             class="dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
             type="email"
-            id="email"
+            id="registerEmail"
+            autocomplete="email"
             placeholder="Enter a valid format email"
             v-model="form.email"
             required
@@ -190,7 +208,7 @@ export default {
       </div>
       <div class="my-3">
         <label
-          for="password"
+          for="registerPassword"
           class="dark:text-white block text-md font-medium leading-6 text-gray-900"
           >Password:</label
         >
@@ -200,19 +218,42 @@ export default {
           <input
             class="dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
             type="password"
-            id="password"
+            id="registerPassword"
+            aria-describedby="registerPasswordRules"
+            autocomplete="new-password"
             placeholder="Create a memorable password"
             v-model="form.password"
             required
           />
         </div>
+        <ul
+          id="registerPasswordRules"
+          class="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2"
+        >
+          <li
+            v-for="rule in passwordRules"
+            :key="rule.label"
+            class="flex items-center gap-2"
+            :class="
+              rule.met
+                ? 'text-green-700 dark:text-green-400'
+                : 'text-gray-600 dark:text-gray-300'
+            "
+          >
+            <span aria-hidden="true" class="w-3 text-center">{{
+              rule.met ? "✓" : "•"
+            }}</span>
+            <span class="first-letter:uppercase">{{ rule.label }}</span>
+            <span v-if="rule.met" class="sr-only">(done)</span>
+          </li>
+        </ul>
         <p v-if="errors.password" class="my-2 text-red-500">
           {{ errors.password }}
         </p>
       </div>
       <div class="my-3">
         <label
-          for="profilePhoto"
+          for="registerProfilePhoto"
           class="dark:text-white block text-md font-medium leading-6 text-gray-900"
           >Profile Photo:</label
         >
@@ -220,9 +261,9 @@ export default {
           class="flex rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md ps-3 py-1"
         >
           <input
-            class="dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-1 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
+            class="dark:text-white block min-w-0 flex-1 border-0 bg-transparent py-1.5 pl-1 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
             type="file"
-            id="profilePhoto"
+            id="registerProfilePhoto"
             @change="handleFileUpload"
           />
         </div>
@@ -232,7 +273,7 @@ export default {
       </div>
       <div class="my-3">
         <label
-          for="bio"
+          for="registerBio"
           class="dark:text-white block text-md font-medium leading-6 text-gray-900"
           >Bio:</label
         >
@@ -241,7 +282,7 @@ export default {
         >
           <textarea
             class="dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
-            id="bio"
+            id="registerBio"
             placeholder="Tell us about yourself!"
             v-model="form.bio"
           ></textarea>
@@ -257,13 +298,12 @@ export default {
         </button>
       </div>
     </form>
-    <p v-if="message">{{ message }}</p>
+    <p
+      v-if="message"
+      role="status"
+      class="text-center text-gray-900 dark:text-white"
+    >
+      {{ message }}
+    </p>
   </div>
 </template>
-
-<style scoped>
-.register {
-  max-width: 400px;
-  margin: 0 auto;
-}
-</style>

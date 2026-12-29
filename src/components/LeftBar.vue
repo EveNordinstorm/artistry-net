@@ -12,7 +12,7 @@ const props = defineProps({
 <template>
   <aside
     :class="{ '-translate-x-full': !props.open, 'translate-x-0': props.open }"
-    class="leftbar-container fixed z-10 w-64 transition-transform -translate-x-full sm:translate-x-0 bg-white dark:bg-gray-900"
+    class="fixed z-10 mt-16 sm:mt-32 w-64 transition-transform -translate-x-full sm:translate-x-0 bg-white dark:bg-gray-900"
     aria-label="Leftbar"
   >
     <div class="h-full px-3 py-4 overflow-y-auto">
@@ -180,9 +180,3 @@ const props = defineProps({
     </div>
   </aside>
 </template>
-
-<style scoped>
-.leftbar-container {
-  margin-top: 8rem;
-}
-</style>
