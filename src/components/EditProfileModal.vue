@@ -113,7 +113,7 @@ export default {
 <template>
   <div
     v-if="isOpen"
-    class="fixed inset-0 bg-gray-100 dark:bg-gray-900 bg-opacity-50 flex items-center justify-center"
+    class="fixed inset-0 z-50 bg-gray-100 dark:bg-gray-900 bg-opacity-50 flex items-center justify-center"
   >
     <div class="bg-white dark:bg-gray-700 rounded-lg shadow-lg mt-14 p-6 w-96">
       <h2 class="text-blue-600 dark:text-white text-lg font-bold mb-4">
@@ -161,7 +161,7 @@ export default {
         >
           <textarea
             id="bio"
-            class="text-black dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-1 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
+            class="text-black dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
             v-model="bio"
           ></textarea>
         </div>

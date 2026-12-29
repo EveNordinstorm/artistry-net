@@ -93,7 +93,7 @@ export default {
 <template>
   <div class="bg-blue-600 rounded-xl my-5 p-2">
     <div
-      class="w-[50px] bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 p-5"
+      class="bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 p-5"
     >
       <div class="flex" @click="navigateToProfile(userName)">
         <img
