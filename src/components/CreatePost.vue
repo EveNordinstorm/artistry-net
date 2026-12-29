@@ -14,6 +14,11 @@ export default {
     handleFileUpload(event) {
       this.imageUrlFile = event.target.files[0];
     },
+    clearForm() {
+      this.description = "";
+      this.imageUrlFile = null;
+      this.$refs.fileInput.value = "";
+    },
     async createPost() {
       if (!sessionStorage.getItem("authToken")) {
         this.$store.commit("showAccountToast", "publish posts");
@@ -35,6 +40,7 @@ export default {
 
         if (response.status === 200) {
           this.message = "Post created successfully";
+          this.clearForm();
 
           const createdPostResponse = await axios.get(
             `/posts/${response.data.id}`
@@ -52,9 +58,6 @@ export default {
             }`,
             postDateTime: createdPostData.postDateTime,
           });
-
-          this.description = "";
-          this.imageUrlFile = null;
         } else {
           this.message = "Failed to create post";
         }
@@ -97,6 +100,7 @@ export default {
       >
         <input
           class="block min-w-0 flex-1 border-0 bg-transparent py-1.5 pl-1 text-gray-900 dark:text-white focus:ring-0 sm:text-sm sm:leading-6"
+          ref="fileInput"
           type="file"
           @change="handleFileUpload"
         />

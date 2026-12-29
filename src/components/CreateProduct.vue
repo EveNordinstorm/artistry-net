@@ -15,6 +15,12 @@ export default {
     handleFileUpload(event) {
       this.imageUrlFile = event.target.files[0];
     },
+    clearForm() {
+      this.title = "";
+      this.imageUrlFile = "";
+      this.price = "";
+      this.$refs.fileInput.value = "";
+    },
     async createProduct() {
       if (!sessionStorage.getItem("authToken")) {
         this.$store.commit("showAccountToast", "list products");
@@ -37,6 +43,7 @@ export default {
 
         if (response.status === 200) {
           this.message = "Product listing added to Market";
+          this.clearForm();
           this.$emit("productCreated");
         } else {
           this.message = "Failed to create product listing";
@@ -80,6 +87,7 @@ export default {
       >
         <input
           class="block min-w-0 flex-1 border-0 bg-transparent py-1.5 pl-1 text-gray-900 dark:text-white focus:ring-0 sm:text-sm sm:leading-6"
+          ref="fileInput"
           type="file"
           @change="handleFileUpload"
         />
