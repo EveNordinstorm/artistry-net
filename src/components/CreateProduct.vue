@@ -93,7 +93,7 @@ export default {
       <input
         type="number"
         step="0.01"
-        class="block flex-1 w-full font-semibold border-2 border-gray-300 bg-white dark:bg-blue-900 dark:text-white rounded py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
+        class="block flex-1 w-full sm:max-w-md font-semibold border-2 border-gray-300 bg-white dark:bg-blue-900 dark:text-white rounded py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
         v-model="price"
         placeholder="Price"
       />

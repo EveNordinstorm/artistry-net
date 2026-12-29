@@ -8,6 +8,13 @@ export default {
     CreatePost,
     CreateProduct,
   },
+  props: {
+    collapsible: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  emits: ["postCreated", "productCreated", "collapse"],
   data() {
     return {
       activeTab: "post",
@@ -28,7 +35,31 @@ export default {
 </script>
 
 <template>
-  <div class="flex items-center justify-center bg-blue-600 rounded-xl">
+  <div class="relative flex items-center justify-center bg-blue-600 rounded-xl">
+    <button
+      v-if="collapsible"
+      type="button"
+      aria-label="Collapse"
+      title="Collapse"
+      class="absolute right-3 top-5 z-30 rounded-lg p-3 text-white hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-white"
+      @click="$emit('collapse')"
+    >
+      <svg
+        class="h-5 w-5"
+        aria-hidden="true"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 10 6"
+      >
+        <path
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          d="m1 1 4 4 4-4"
+        />
+      </svg>
+    </button>
     <div class="block w-full z-0 md:z-20">
       <ul
         class="flex flex-wrap text-xl font-medium text-center p-3 text-gray-500 border-b border-gray-200 rounded-t-lg bg-blue-600 dark:border-gray-700 dark:text-gray-400"
@@ -87,7 +118,7 @@ export default {
           role="tabpanel"
           aria-labelledby="sell-tab"
         >
-          <CreateProduct />
+          <CreateProduct @productCreated="$emit('productCreated')" />
         </div>
       </div>
     </div>

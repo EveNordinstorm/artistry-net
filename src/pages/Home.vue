@@ -1,5 +1,5 @@
 <script>
-import Publish from "../components/Publish.vue";
+import FloatingPublish from "../components/FloatingPublish.vue";
 import Post from "../components/Post.vue";
 import SharedPost from "../components/SharedPost.vue";
 import axios from "../axios";
@@ -7,7 +7,7 @@ import axios from "../axios";
 export default {
   name: "Home",
   components: {
-    Publish,
+    FloatingPublish,
     Post,
     SharedPost,
   },
@@ -159,7 +159,7 @@ export default {
 </script>
 
 <template>
-  <Publish @postCreated="handlePostCreated" />
+  <FloatingPublish @postCreated="handlePostCreated" />
   <div class="text-black dark:text-white mt-5 text-center" v-if="isLoading">
     Loading...
   </div>

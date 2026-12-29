@@ -10,6 +10,14 @@ export default {
   ],
   theme: {
     extend: {
+      keyframes: {
+        "slide-up": {
+          from: { opacity: "0", transform: "translateY(1rem)" },
+        },
+      },
+      animation: {
+        "slide-up": "slide-up 200ms ease-out",
+      },
       fontFamily: {
         sans: ["Inter", ...defaultTheme.fontFamily.sans],
       },
