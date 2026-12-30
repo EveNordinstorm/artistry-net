@@ -1,5 +1,27 @@
 import { createApp } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
+import "@fontsource-variable/space-grotesk";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import {
+  faBars,
+  faBookmark,
+  faCheckCircle,
+  faChevronDown,
+  faChevronLeft,
+  faChevronRight,
+  faCircleXmark,
+  faComment,
+  faHeart,
+  faHouse,
+  faMoon,
+  faPlus,
+  faShare,
+  faStore,
+  faUser,
+  faUserGroup,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import "./style.css";
 import App from "./App.vue";
 import Home from "./pages/Home.vue";
@@ -9,7 +31,6 @@ import Market from "./pages/Market.vue";
 import Likes from "./pages/Likes.vue";
 import Saved from "./pages/Saved.vue";
 import Friends from "./pages/Friends.vue";
-import Register from "./pages/Registration.vue";
 import Login from "./pages/Login.vue";
 import store from "./store/index";
 
@@ -17,7 +38,11 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/", component: Home },
-    { path: "/profile", component: Profile },
+    {
+      path: "/profile",
+      component: Profile,
+      meta: { requiresAuth: true, authPrompt: "see your profile" },
+    },
     {
       path: "/profile/:userName",
       name: "VisitProfile",
@@ -25,15 +50,61 @@ const router = createRouter({
       props: true,
     },
     { path: "/market", component: Market },
-    { path: "/likes", component: Likes },
-    { path: "/saved", component: Saved },
-    { path: "/friends", component: Friends },
-    { path: "/register", component: Register },
+    {
+      path: "/likes",
+      component: Likes,
+      meta: { requiresAuth: true, authPrompt: "see your liked posts" },
+    },
+    {
+      path: "/saved",
+      component: Saved,
+      meta: { requiresAuth: true, authPrompt: "see your saved posts" },
+    },
+    {
+      path: "/friends",
+      component: Friends,
+      meta: { requiresAuth: true, authPrompt: "see your friends" },
+    },
     { path: "/login", component: Login },
+    {
+      path: "/register",
+      redirect: (to) => ({
+        path: "/login",
+        query: { ...to.query, mode: "register" },
+      }),
+    },
   ],
 });
 
+router.beforeEach((to) => {
+  if (to.meta.requiresAuth && !sessionStorage.getItem("authToken")) {
+    return { path: "/login", query: { redirect: to.fullPath } };
+  }
+});
+
+library.add(
+  faBars,
+  faBookmark,
+  faCheckCircle,
+  faChevronDown,
+  faChevronLeft,
+  faChevronRight,
+  faCircleXmark,
+  faComment,
+  faHeart,
+  faHouse,
+  faMoon,
+  faPlus,
+  faShare,
+  faStore,
+  faUser,
+  faUserGroup,
+  faXmark,
+);
+
 const app = createApp(App);
+
+app.component("font-awesome-icon", FontAwesomeIcon);
 
 app.use(store);
 app.use(router);

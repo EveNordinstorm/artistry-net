@@ -1,10 +1,12 @@
 <script>
+import PageHeader from "../components/PageHeader.vue";
 import Friend from "../components/Friend.vue";
 import axios from "../axios";
 import { decodeToken } from "../utilities/JwtHelper";
 
 export default {
   components: {
+    PageHeader,
     Friend,
   },
   data() {
@@ -92,10 +94,8 @@ export default {
     },
     getTabClass(isActive) {
       return [
-        "inline-block p-4 border-b-2 rounded-t-lg",
-        isActive
-          ? "text-blue-800 dark:text-blue-400 border-blue-800 dark:border-blue-400"
-          : "text-gray-500 hover:text-gray-600 border-gray-100 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 dark:border-gray-700",
+        "nb-tab",
+        isActive ? "nb-tab-active" : "nb-tab-idle",
       ];
     },
   },
@@ -103,15 +103,20 @@ export default {
 </script>
 
 <template>
-  <div class="mb-4 border-b border-gray-200 dark:border-gray-700">
+  <PageHeader
+    title="Friends"
+    subtitle="The people you follow and the people who follow you."
+    icon="user-group"
+  />
+
+  <div class="mb-6 border-b-2 border-slate-900 dark:border-slate-200">
     <ul
-      class="flex flex-wrap -mb-px font-bold text-center text-xl"
+      class="flex flex-wrap gap-2"
       id="default-styled-tab"
       role="tablist"
     >
-      <li class="me-2" role="presentation">
+      <li role="presentation">
         <button
-          class="z-50"
           @click="activeTab = 'following'"
           :class="[getTabClass(activeTab === 'following')]"
           type="button"
@@ -123,9 +128,8 @@ export default {
         </button>
       </li>
 
-      <li class="me-2" role="presentation">
+      <li role="presentation">
         <button
-          class="z-50"
           @click="activeTab = 'followers'"
           :class="[getTabClass(activeTab === 'followers')]"
           type="button"

@@ -167,36 +167,30 @@ export default {
       :isFollowing="isFollowing(user.userName)"
     />
 
-    <div class="mb-4 border-b border-gray-200 dark:border-gray-700">
-      <ul class="flex flex-wrap -mb-px text-sm font-bold text-center text-xl">
-        <li class="me-2">
+    <div class="mb-6 border-b-2 border-slate-900 dark:border-slate-200">
+      <ul class="flex flex-wrap gap-2">
+        <li>
           <button
-            class="text-blue-800 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-400 inline-block p-4 border-b-2 rounded-t-lg"
-            :class="{
-              'border-blue-800 dark:border-blue-400': activeTab === 'profile',
-            }"
+            class="nb-tab"
+            :class="activeTab === 'profile' ? 'nb-tab-active' : 'nb-tab-idle'"
             @click="activeTab = 'profile'"
           >
             Profile
           </button>
         </li>
-        <li class="me-2">
+        <li>
           <button
-            class="text-blue-800 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-400 inline-block p-4 border-b-2 rounded-t-lg"
-            :class="{
-              'border-blue-800 dark:border-blue-400': activeTab === 'products',
-            }"
+            class="nb-tab"
+            :class="activeTab === 'products' ? 'nb-tab-active' : 'nb-tab-idle'"
             @click="activeTab = 'products'"
           >
             Products
           </button>
         </li>
-        <li class="me-2">
+        <li>
           <button
-            class="text-blue-800 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-400 inline-block p-4 border-b-2 rounded-t-lg"
-            :class="{
-              'border-blue-800 dark:border-blue-400': activeTab === 'posts',
-            }"
+            class="nb-tab"
+            :class="activeTab === 'posts' ? 'nb-tab-active' : 'nb-tab-idle'"
             @click="activeTab = 'posts'"
           >
             Posts
@@ -209,15 +203,15 @@ export default {
       <!-- Profile Tab -->
       <div
         v-if="activeTab === 'profile'"
-        class="p-4 rounded-lg bg-gray-50 dark:bg-gray-800"
+        class="nb-card p-5"
       >
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Bio</h3>
-        <p class="text-base font-normal dark:text-gray-400 py-3">{{ bio }}</p>
+        <h3 class="nb-label text-blue-700 dark:text-blue-300">Bio</h3>
+        <p class="pt-3 text-slate-900 dark:text-white">{{ bio }}</p>
       </div>
 
       <!-- Products Tab -->
       <div v-if="activeTab === 'products'">
-        <div v-if="products.length">
+        <div v-if="products.length" class="grid gap-6 xl:grid-cols-2">
           <div v-for="product in products" :key="product.id">
             <Product
               :userId="product.userId"
@@ -225,6 +219,7 @@ export default {
               :profilePhoto="constructAbsoluteUrl(product.profilePhoto)"
               :title="product.title"
               :imageUrl="constructAbsoluteUrl(product.imageUrl)"
+              :imageUrls="product.imageUrls"
               :price="product.price"
               :productId="product.id"
             />
@@ -245,6 +240,7 @@ export default {
               :userName="item.data.userName"
               :profilePhoto="constructAbsoluteUrl(item.data.profilePhoto)"
               :imageUrl="constructAbsoluteUrl(item.data.imageUrl)"
+              :imageUrls="item.data.imageUrls"
               :description="item.data.description"
               :postId="item.data.id"
               :postDateTime="item.data.postDateTime"
@@ -262,6 +258,7 @@ export default {
               :originalPostImageUrl="
                 constructAbsoluteUrl(item.data.originalPost.imageUrl)
               "
+              :originalPostImageUrls="item.data.originalPost.imageUrls"
               :originalPostDescription="item.data.originalPost.description"
               :originalPostId="item.data.originalPost.id"
               :originalPostDateTime="item.data.originalPost.postDateTime"

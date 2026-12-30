@@ -2,9 +2,12 @@
 import axios from "../axios";
 import { decodeToken } from "../utilities/JwtHelper";
 import { mapMutations } from "vuex";
+import FormMessage from "./FormMessage.vue";
+import { getErrorMessage } from "../utilities/errors";
 
 export default {
   name: "EditProfileModal",
+  components: { FormMessage },
   props: {
     isOpen: {
       type: Boolean,
@@ -27,6 +30,7 @@ export default {
   methods: {
     ...mapMutations(["setUser"]),
     closeModal() {
+      this.message = "";
       this.$emit("close");
     },
     async fetchUserDetailsForEdit() {
@@ -62,6 +66,9 @@ export default {
       }
     },
     async submitForm() {
+      this.message = "";
+      let saved = false;
+
       try {
         const token = sessionStorage.getItem("authToken");
         const formData = new FormData();
@@ -86,6 +93,7 @@ export default {
         );
 
         console.log(response.data);
+        saved = true;
 
         // Fetch updated user details
         const updatedUserResponse = await axios.get(`/account/${this.userId}`, {
@@ -100,10 +108,14 @@ export default {
         this.setUser(updatedUser);
 
         this.closeModal();
-
-        this.message = "Profile updated successfully";
       } catch (error) {
         console.error("Error updating profile:", error.response?.data || error);
+        this.message = saved
+          ? "Your changes were saved but couldn't be loaded. Please refresh the page."
+          : getErrorMessage(
+              error,
+              "Your profile couldn't be updated. Please try again."
+            );
       }
     },
   },
@@ -113,21 +125,21 @@ export default {
 <template>
   <div
     v-if="isOpen"
-    class="fixed inset-0 bg-gray-100 dark:bg-gray-900 bg-opacity-50 flex items-center justify-center"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
   >
-    <div class="bg-white dark:bg-gray-700 rounded-lg shadow-lg mt-14 p-6 w-96">
-      <h2 class="text-blue-600 dark:text-white text-lg font-bold mb-4">
+    <div class="nb-card w-96 max-w-full p-6 shadow-block shadow-blue-600 dark:shadow-blue-500">
+      <h2 class="mb-4 font-display text-2xl font-bold text-slate-900 dark:text-white">
         Edit Profile
       </h2>
       <form @submit.prevent="submitForm">
         <div class="my-3">
           <label
             for="profilePhoto"
-            class="text-black dark:text-white block text-md font-medium leading-6 text-gray-900 mb-1"
+            class="nb-label mb-1.5 block text-slate-700 dark:text-slate-300"
             >Update your profile photo:</label
           >
           <div
-            class="flex rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md ps-3 py-1"
+            class="nb-field flex py-1 ps-3"
           >
             <input
               id="profilePhoto"
@@ -141,11 +153,11 @@ export default {
         <div class="my-3">
           <label
             for="bannerPhoto"
-            class="text-black dark:text-white block text-md font-medium leading-6 text-gray-900 mb-1"
+            class="nb-label mb-1.5 block text-slate-700 dark:text-slate-300"
             >Add a new banner image:</label
           >
           <div
-            class="flex rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md ps-3 py-1"
+            class="nb-field flex py-1 ps-3"
           >
             <input
               id="bannerPhoto"
@@ -157,11 +169,11 @@ export default {
         </div>
 
         <div
-          class="my-6 flex rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md"
+          class="nb-field my-6 flex"
         >
           <textarea
             id="bio"
-            class="text-black dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-1 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
+            class="text-black dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
             v-model="bio"
           ></textarea>
         </div>
@@ -169,19 +181,19 @@ export default {
         <div class="flex justify-end">
           <button
             type="button"
-            class="mr-2 py-2 px-4 bg-gray-300 text-gray-800 rounded"
+            class="nb-outline mr-3 px-4 py-2 font-bold text-slate-900 hover:bg-slate-200 dark:text-white dark:hover:bg-slate-800"
             @click="closeModal"
           >
             Cancel
           </button>
           <button
             type="submit"
-            class="py-2 px-4 bg-blue-600 text-white rounded"
+            class="nb-btn bg-blue-600 px-4 py-2 hover:bg-blue-700"
           >
             Save
           </button>
         </div>
-        <p v-if="message" class="text-red-500">{{ message }}</p>
+        <FormMessage v-if="message" :message="message" />
       </form>
     </div>
   </div>

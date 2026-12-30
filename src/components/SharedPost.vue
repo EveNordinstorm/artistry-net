@@ -15,6 +15,7 @@ export default {
     originalPostDateTime: { type: String, required: true },
     originalPostDescription: { type: String, required: true },
     originalPostImageUrl: { type: String, required: true },
+    originalPostImageUrls: { type: Array, default: null },
     originalPostId: { type: Number },
   },
   data() {
@@ -47,30 +48,35 @@ export default {
 </script>
 
 <template>
-  <div
-    class="bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 p-5 my-5"
-  >
-    <div class="flex" @click="navigateToProfile(shareUserName)">
+  <div class="nb-card my-6 p-5 shadow-block shadow-red-500">
+    <div
+      class="flex cursor-pointer items-center gap-4"
+      @click="navigateToProfile(shareUserName)"
+    >
       <img
         :src="shareUserPhoto"
-        class="w-14 h-14 object-cover rounded-full"
+        class="nb-outline h-14 w-14 shrink-0 object-cover"
         alt="Profile photo"
       />
-      <span
-        class="text-black dark:text-white pl-5 pt-2 text-3xl font-bold break-all"
-        >{{ shareUserName }}</span
-      >
+      <div class="min-w-0">
+        <span
+          class="block break-all font-display text-2xl font-bold leading-tight text-slate-900 dark:text-white"
+          >{{ shareUserName }}</span
+        >
+        <p class="nb-label mt-1 text-slate-500 dark:text-slate-400">
+          <font-awesome-icon icon="share" class="mr-1 text-red-500" />
+          Shared this post on {{ formattedShareDateTime }}
+        </p>
+      </div>
     </div>
-    <p class="text-black dark:text-white text-right font-bold">
-      Shared this post on <br />
-      {{ formattedShareDateTime }}
-    </p>
     <Post
+      embedded
       :userName="originalPostUserName"
       :profilePhoto="originalPostProfilePhoto"
       :postDateTime="originalPostDateTime"
       :description="originalPostDescription"
       :imageUrl="originalPostImageUrl"
+      :imageUrls="originalPostImageUrls"
       :postId="originalPostId"
     />
   </div>
