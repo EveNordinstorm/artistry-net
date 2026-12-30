@@ -104,20 +104,10 @@ export default {
       class="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-gradient-to-r from-red-400 to-red-600 px-5 py-3 text-lg font-bold text-white shadow-lg hover:bg-gradient-to-br focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 sm:bottom-6 sm:right-6"
       @click="expand"
     >
-      <svg
+      <font-awesome-icon
+        icon="plus"
         class="h-4 w-4"
-        aria-hidden="true"
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 18 18"
-      >
-        <path
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-width="3"
-          d="M9 2v14M2 9h14"
-        />
-      </svg>
+      />
       Create
     </button>
   </Transition>

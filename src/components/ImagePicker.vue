@@ -115,20 +115,10 @@ export default {
           class="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white shadow hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
           @click="remove(i)"
         >
-          <svg
+          <font-awesome-icon
+            icon="xmark"
             class="h-2.5 w-2.5"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 14 14"
-          >
-            <path
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-width="3"
-              d="m1 1 12 12M13 1 1 13"
-            />
-          </svg>
+          />
         </button>
       </li>
     </ul>

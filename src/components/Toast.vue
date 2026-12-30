@@ -83,21 +83,10 @@ export default {
           class="-mr-1 -mt-1 shrink-0 rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-300 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-blue-800"
           @click="hideToast"
         >
-          <svg
-            class="h-3 w-3"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 14 14"
-          >
-            <path
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="m1 1 12 12M13 1 1 13"
-            />
-          </svg>
+          <font-awesome-icon
+            icon="xmark"
+            class="block h-3 w-3"
+          />
         </button>
       </div>
     </Transition>

@@ -2,9 +2,12 @@
 import axios from "../axios";
 import { decodeToken } from "../utilities/JwtHelper";
 import { mapMutations } from "vuex";
+import FormMessage from "./FormMessage.vue";
+import { getErrorMessage } from "../utilities/errors";
 
 export default {
   name: "EditProfileModal",
+  components: { FormMessage },
   props: {
     isOpen: {
       type: Boolean,
@@ -27,6 +30,7 @@ export default {
   methods: {
     ...mapMutations(["setUser"]),
     closeModal() {
+      this.message = "";
       this.$emit("close");
     },
     async fetchUserDetailsForEdit() {
@@ -62,6 +66,9 @@ export default {
       }
     },
     async submitForm() {
+      this.message = "";
+      let saved = false;
+
       try {
         const token = sessionStorage.getItem("authToken");
         const formData = new FormData();
@@ -86,6 +93,7 @@ export default {
         );
 
         console.log(response.data);
+        saved = true;
 
         // Fetch updated user details
         const updatedUserResponse = await axios.get(`/account/${this.userId}`, {
@@ -100,10 +108,14 @@ export default {
         this.setUser(updatedUser);
 
         this.closeModal();
-
-        this.message = "Profile updated successfully";
       } catch (error) {
         console.error("Error updating profile:", error.response?.data || error);
+        this.message = saved
+          ? "Your changes were saved but couldn't be loaded. Please refresh the page."
+          : getErrorMessage(
+              error,
+              "Your profile couldn't be updated. Please try again."
+            );
       }
     },
   },
@@ -181,7 +193,7 @@ export default {
             Save
           </button>
         </div>
-        <p v-if="message" class="text-red-500">{{ message }}</p>
+        <FormMessage v-if="message" :message="message" />
       </form>
     </div>
   </div>

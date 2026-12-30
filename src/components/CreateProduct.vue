@@ -1,16 +1,19 @@
 <script>
 import axios from "../axios";
+import FormMessage from "./FormMessage.vue";
+import { getErrorMessage } from "../utilities/errors";
 import ImagePicker from "./ImagePicker.vue";
 
 export default {
   name: "CreateProduct",
-  components: { ImagePicker },
+  components: { FormMessage, ImagePicker },
   data() {
     return {
       title: "",
       images: [],
       price: "",
       message: "",
+      published: false,
     };
   },
   methods: {
@@ -20,6 +23,9 @@ export default {
       this.price = "";
     },
     async createProduct() {
+      this.message = "";
+      this.published = false;
+
       if (!sessionStorage.getItem("authToken")) {
         this.$store.commit("showAccountToast", "list products");
         return;
@@ -47,16 +53,19 @@ export default {
 
         if (response.status === 200) {
           this.message = "Product listing added to Market";
+          this.published = true;
           this.clearForm();
           this.$emit("productCreated");
         } else {
-          this.message = "Failed to create product listing";
+          this.message = "Your product couldn't be listed. Please try again.";
         }
       } catch (error) {
+        this.published = false;
         console.error("Error creating product listing:", error);
-        this.message =
-          "Error creating product listing: " +
-          (error.response?.data?.message || error.message);
+        this.message = getErrorMessage(
+          error,
+          "Your product couldn't be listed. Please try again."
+        );
       }
     },
   },
@@ -109,6 +118,6 @@ export default {
       </button>
     </div>
 
-    <p v-if="message">{{ message }}</p>
+    <FormMessage v-if="message" :message="message" :success="published" />
   </div>
 </template>

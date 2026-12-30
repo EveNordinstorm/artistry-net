@@ -1,5 +1,26 @@
 import { createApp } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import {
+  faBars,
+  faBookmark,
+  faCheckCircle,
+  faChevronDown,
+  faChevronLeft,
+  faChevronRight,
+  faCircleXmark,
+  faComment,
+  faHeart,
+  faHouse,
+  faMoon,
+  faPlus,
+  faShare,
+  faStore,
+  faUser,
+  faUserGroup,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import "./style.css";
 import App from "./App.vue";
 import Home from "./pages/Home.vue";
@@ -60,7 +81,29 @@ router.beforeEach((to) => {
   }
 });
 
+library.add(
+  faBars,
+  faBookmark,
+  faCheckCircle,
+  faChevronDown,
+  faChevronLeft,
+  faChevronRight,
+  faCircleXmark,
+  faComment,
+  faHeart,
+  faHouse,
+  faMoon,
+  faPlus,
+  faShare,
+  faStore,
+  faUser,
+  faUserGroup,
+  faXmark,
+);
+
 const app = createApp(App);
+
+app.component("font-awesome-icon", FontAwesomeIcon);
 
 app.use(store);
 app.use(router);

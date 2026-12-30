@@ -1,15 +1,18 @@
 <script>
 import axios from "../axios";
+import FormMessage from "./FormMessage.vue";
+import { getErrorMessage } from "../utilities/errors";
 import ImagePicker from "./ImagePicker.vue";
 
 export default {
   name: "CreatePost",
-  components: { ImagePicker },
+  components: { FormMessage, ImagePicker },
   data() {
     return {
       description: "",
       images: [],
       message: "",
+      published: false,
     };
   },
   methods: {
@@ -18,6 +21,9 @@ export default {
       this.images = [];
     },
     async createPost() {
+      this.message = "";
+      this.published = false;
+
       if (!sessionStorage.getItem("authToken")) {
         this.$store.commit("showAccountToast", "publish posts");
         return;
@@ -37,6 +43,7 @@ export default {
 
         if (response.status === 200) {
           this.message = "Post created successfully";
+          this.published = true;
           this.clearForm();
 
           const createdPostResponse = await axios.get(
@@ -57,13 +64,16 @@ export default {
             postDateTime: createdPostData.postDateTime,
           });
         } else {
-          this.message = "Failed to create post";
+          this.message = "Your post couldn't be published. Please try again.";
         }
       } catch (error) {
         console.error("Error creating post:", error);
-        this.message =
-          "Error creating post: " +
-          (error.response?.data?.message || error.message);
+        // The post was saved and only loading it back failed
+        if (this.published) return;
+        this.message = getErrorMessage(
+          error,
+          "Your post couldn't be published. Please try again."
+        );
       }
     },
   },
@@ -103,6 +113,6 @@ export default {
       </button>
     </div>
 
-    <p v-if="message">{{ message }}</p>
+    <FormMessage v-if="message" :message="message" :success="published" />
   </div>
 </template>

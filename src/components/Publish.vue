@@ -45,21 +45,10 @@ export default {
       class="absolute right-3 top-5 z-30 rounded-lg p-3 text-white hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-white"
       @click="$emit('collapse')"
     >
-      <svg
-        class="h-5 w-5"
-        aria-hidden="true"
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 10 6"
-      >
-        <path
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1.5"
-          d="m1 1 4 4 4-4"
-        />
-      </svg>
+      <font-awesome-icon
+        icon="chevron-down"
+        class="block h-5 w-5"
+      />
     </button>
     <div class="block w-full z-0 md:z-20">
       <ul

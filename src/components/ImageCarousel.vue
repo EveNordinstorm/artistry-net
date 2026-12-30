@@ -81,18 +81,18 @@ export default {
       </p>
 
       <button
-        v-for="{ label, change, position, path } in [
+        v-for="{ label, change, position, icon } in [
           {
             label: 'Previous image',
             change: -1,
             position: 'left-3',
-            path: 'M5 1 1 5l4 4',
+            icon: 'chevron-left',
           },
           {
             label: 'Next image',
             change: 1,
             position: 'right-3',
-            path: 'm1 9 4-4-4-4',
+            icon: 'chevron-right',
           },
         ]"
         :key="label"
@@ -103,21 +103,10 @@ export default {
         :class="position"
         @click="step(change)"
       >
-        <svg
+        <font-awesome-icon
+          :icon="icon"
           class="h-4 w-4"
-          aria-hidden="true"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 6 10"
-        >
-          <path
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            :d="path"
-          />
-        </svg>
+        />
       </button>
 
       <div
