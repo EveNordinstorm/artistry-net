@@ -1,10 +1,12 @@
 <script>
+import PageHeader from "../components/PageHeader.vue";
 import axios from "../axios";
 import Post from "../components/Post.vue";
 
 export default {
   name: "Saves",
   components: {
+    PageHeader,
     Post,
   },
   data() {
@@ -60,7 +62,12 @@ export default {
 </script>
 
 <template>
-  <img src="../assets/saved.png" />
+  <PageHeader
+    title="Saved"
+    subtitle="Posts you are keeping for later."
+    icon="bookmark"
+    tone="blue"
+  />
 
   <div v-if="savedPosts.length">
     <Post
@@ -77,7 +84,10 @@ export default {
     />
   </div>
 
-  <p v-else class="dark:text-white mt-5 text-center">
+  <p
+    v-else
+    class="nb-card p-5 text-center font-medium text-slate-900 dark:text-white"
+  >
     {{ message }}
   </p>
 </template>

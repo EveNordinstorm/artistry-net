@@ -1,5 +1,6 @@
 import { createApp } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
+import "@fontsource-variable/space-grotesk";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
   faBars,

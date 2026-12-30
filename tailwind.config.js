@@ -18,7 +18,12 @@ export default {
       animation: {
         "slide-up": "slide-up 200ms ease-out",
       },
+      boxShadow: {
+        block: "6px 6px 0 0 #0f172a",
+        "block-sm": "3px 3px 0 0 #0f172a",
+      },
       fontFamily: {
+        display: ["Space Grotesk Variable", ...defaultTheme.fontFamily.sans],
         sans: ["Inter", ...defaultTheme.fontFamily.sans],
       },
     },

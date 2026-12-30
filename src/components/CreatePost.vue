@@ -81,33 +81,30 @@ export default {
 </script>
 
 <template>
-  <div class="bg-white dark:bg-blue-800 rounded-lg p-5 m-2">
-    <div class="my-3">
+  <div class="p-5">
+    <div class="mb-4">
       <label
-        class="block text-xl font-bold leading-6 text-blue-800 dark:text-white mb-3"
+        class="mb-3 block font-display text-2xl font-bold text-slate-900 dark:text-white"
         >Create a Post</label
       >
-      <div
-        class="flex bg-white dark:bg-blue-900 rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md"
-      >
+      <div class="nb-field flex sm:max-w-md">
         <textarea
-          class="block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 dark:text-white focus:ring-0 sm:text-sm sm:leading-6"
+          class="block flex-1 border-0 bg-transparent py-2 pl-3 text-slate-900 placeholder:text-slate-500 focus:ring-0 dark:text-white dark:placeholder:text-slate-400 sm:text-sm sm:leading-6"
           v-model="description"
           placeholder="What's on your mind?"
         ></textarea>
       </div>
     </div>
-    <div class="my-3">
-      <p
-        class="block text-md font-medium leading-6 text-gray-900 dark:text-white mb-1"
-        >Add optional images</p
-      >
+    <div class="my-4">
+      <p class="nb-label mb-2 text-slate-700 dark:text-slate-300">
+        Add optional images
+      </p>
       <ImagePicker v-model="images" />
     </div>
     <div class="flex justify-end">
       <button
         @click="createPost"
-        class="text-white font-bold bg-gradient-to-r from-red-400 to-red-600 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 rounded-lg text-md px-5 py-2.5 text-center mt-2"
+        class="nb-btn mt-2 bg-gradient-to-r from-red-400 to-red-600 px-5 py-2.5 hover:bg-gradient-to-br"
       >
         Publish Post
       </button>

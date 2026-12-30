@@ -40,7 +40,7 @@ export default {
 
 <template>
   <div
-    class="relative mt-5 overflow-hidden rounded-lg border-2 border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-900"
+    class="nb-outline relative overflow-hidden bg-slate-200 dark:bg-slate-950"
     :role="images.length > 1 ? 'group' : null"
     :aria-roledescription="images.length > 1 ? 'carousel' : null"
     :aria-label="images.length > 1 ? `${alt}s` : null"
@@ -75,7 +75,7 @@ export default {
     <template v-if="images.length > 1">
       <p
         aria-hidden="true"
-        class="absolute right-3 top-3 rounded-full bg-black/60 px-3 py-1 text-sm font-medium text-white"
+        class="nb-label absolute right-3 top-3 border-2 border-slate-900 bg-slate-50 px-2 py-1 text-slate-900"
       >
         {{ index + 1 }} / {{ images.length }}
       </p>
@@ -99,7 +99,7 @@ export default {
         type="button"
         :aria-label="label"
         :disabled="!images[index + change]"
-        class="absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition hover:bg-blue-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 disabled:pointer-events-none disabled:opacity-0"
+        class="absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border-2 border-slate-900 bg-blue-600 text-white shadow-block-sm shadow-slate-900 transition hover:bg-blue-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 disabled:pointer-events-none disabled:opacity-0"
         :class="position"
         @click="step(change)"
       >
@@ -110,7 +110,7 @@ export default {
       </button>
 
       <div
-        class="absolute bottom-3 left-1/2 flex -translate-x-1/2 rounded-full bg-black/60 px-1"
+        class="absolute bottom-3 left-1/2 flex -translate-x-1/2 border-2 border-slate-900 bg-slate-900/80 px-1"
       >
         <button
           v-for="(image, i) in images"
@@ -118,11 +118,11 @@ export default {
           type="button"
           :aria-label="`Go to image ${i + 1}`"
           :aria-current="i === index"
-          class="group rounded-full p-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+          class="group p-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
           @click="goTo(i)"
         >
           <span
-            class="block h-2.5 w-2.5 rounded-full transition"
+            class="block h-2.5 w-2.5 transition"
             :class="
               i === index ? 'bg-white' : 'bg-white/40 group-hover:bg-white/70'
             "

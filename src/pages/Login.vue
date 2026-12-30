@@ -43,10 +43,10 @@ export default {
 </script>
 
 <template>
-  <div class="mx-auto max-w-md space-y-4">
+  <div class="mx-auto max-w-md space-y-6">
     <p
       v-if="authPrompt"
-      class="rounded-lg bg-blue-50 p-3 text-center font-medium text-blue-800 dark:bg-gray-800 dark:text-blue-300"
+      class="nb-outline bg-blue-600 p-3 text-center font-bold text-white"
     >
       Log in or create an account to {{ authPrompt }}.
     </p>

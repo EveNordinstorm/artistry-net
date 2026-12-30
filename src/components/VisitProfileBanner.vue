@@ -120,42 +120,54 @@ export default {
 </script>
 
 <template>
-  <div>
+  <div class="nb-card mb-8 shadow-block shadow-red-500">
     <div class="relative">
       <img
-        class="w-full h-56 object-cover"
+        class="h-40 w-full object-cover sm:h-56"
         :src="bannerPhoto"
         alt="banner image"
       />
-
-      <div class="absolute top-4 left-4">
-        <img
-          class="w-48 h-48 object-cover rounded-full ms-5"
-          :src="profilePhoto"
-          alt="profile picture"
-        />
-      </div>
     </div>
-    <div class="bg-red-600 p-5 flex justify-between mb-10">
-      <div>
-        <h1 class="text-white font-bold text-3xl break-all">{{ userName }}</h1>
-
+    <div
+      aria-hidden="true"
+      class="h-3 border-y-2 border-slate-900 bg-gradient-to-r from-red-400 to-blue-500 dark:border-slate-200"
+    ></div>
+    <div class="flex flex-wrap items-end gap-x-5 gap-y-4 p-5">
+      <img
+        class="nb-outline relative -mt-16 h-28 w-28 shrink-0 bg-slate-50 object-cover shadow-block-sm shadow-slate-900 dark:shadow-slate-200 sm:-mt-20 sm:h-36 sm:w-36"
+        :src="profilePhoto"
+        alt="profile picture"
+      />
+      <div class="min-w-0 flex-1 basis-40">
+        <h1
+          class="break-all font-display text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl"
+        >
+          {{ userName }}
+        </h1>
         <button
-          class="mt-3 text-white text-xl bg-gradient-to-br from-red-400 to-blue-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2"
+          class="nb-btn mt-3 px-5 py-2 hover:bg-gradient-to-bl"
+          :class="
+            $store.getters.isFollowing(userName)
+              ? 'bg-blue-600'
+              : 'bg-gradient-to-br from-red-400 to-blue-500'
+          "
           @click="toggleFollow"
         >
           {{ $store.getters.isFollowing(userName) ? "Following" : "Follow" }}
         </button>
       </div>
-
-      <div class="text-white text-center">
-        <div>
-          <p class="text-2xl font-medium">{{ followingCount }}</p>
-          <p class="font-medium">Following</p>
+      <div class="flex gap-3">
+        <div class="nb-outline bg-slate-100 px-4 py-2 text-center text-slate-900 dark:bg-slate-950 dark:text-white">
+          <p class="font-display text-2xl font-bold leading-none">
+            {{ followingCount }}
+          </p>
+          <p class="nb-label mt-1">Following</p>
         </div>
-        <div>
-          <p class="text-2xl font-medium">{{ followersCount }}</p>
-          <p class="font-medium">Followers</p>
+        <div class="nb-outline bg-slate-100 px-4 py-2 text-center text-slate-900 dark:bg-slate-950 dark:text-white">
+          <p class="font-display text-2xl font-bold leading-none">
+            {{ followersCount }}
+          </p>
+          <p class="nb-label mt-1">Followers</p>
         </div>
       </div>
     </div>

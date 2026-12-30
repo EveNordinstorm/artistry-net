@@ -163,7 +163,7 @@ export default {
 <template>
   <div>
     <p
-      class="dark:text-white font-medium text-center bg-gray-100 dark:bg-gray-700 rounded-lg p-3"
+      class="nb-outline bg-slate-100 p-3 text-center font-medium text-slate-900 dark:bg-slate-950 dark:text-white"
     >
       Create an Artistry Net account below. <br />Express yourself!
     </p>
@@ -171,14 +171,14 @@ export default {
       <div class="my-3">
         <label
           for="registerUserName"
-          class="dark:text-white block text-md font-medium leading-6 text-gray-900"
+          class="nb-label mb-1.5 block text-slate-700 dark:text-slate-300"
           >Username:</label
         >
         <div
-          class="flex rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md"
+          class="nb-field flex sm:max-w-md"
         >
           <input
-            class="dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
+            class="block flex-1 border-0 bg-transparent py-2 pl-3 text-slate-900 placeholder:text-slate-500 focus:ring-0 dark:text-white dark:placeholder:text-slate-400 sm:text-sm sm:leading-6"
             type="text"
             id="registerUserName"
             ref="userName"
@@ -201,14 +201,14 @@ export default {
       <div class="my-3">
         <label
           for="registerEmail"
-          class="dark:text-white block text-md font-medium leading-6 text-gray-900"
+          class="nb-label mb-1.5 block text-slate-700 dark:text-slate-300"
           >Email:</label
         >
         <div
-          class="flex rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md"
+          class="nb-field flex sm:max-w-md"
         >
           <input
-            class="dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
+            class="block flex-1 border-0 bg-transparent py-2 pl-3 text-slate-900 placeholder:text-slate-500 focus:ring-0 dark:text-white dark:placeholder:text-slate-400 sm:text-sm sm:leading-6"
             type="email"
             id="registerEmail"
             autocomplete="email"
@@ -224,14 +224,14 @@ export default {
       <div class="my-3">
         <label
           for="registerPassword"
-          class="dark:text-white block text-md font-medium leading-6 text-gray-900"
+          class="nb-label mb-1.5 block text-slate-700 dark:text-slate-300"
           >Password:</label
         >
         <div
-          class="flex rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md"
+          class="nb-field flex sm:max-w-md"
         >
           <input
-            class="dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
+            class="block flex-1 border-0 bg-transparent py-2 pl-3 text-slate-900 placeholder:text-slate-500 focus:ring-0 dark:text-white dark:placeholder:text-slate-400 sm:text-sm sm:leading-6"
             type="password"
             id="registerPassword"
             aria-describedby="registerPasswordRules"
@@ -252,7 +252,7 @@ export default {
             :class="
               rule.met
                 ? 'text-green-700 dark:text-green-400'
-                : 'text-gray-600 dark:text-gray-300'
+                : 'text-slate-600 dark:text-slate-300'
             "
           >
             <span aria-hidden="true" class="w-3 text-center">{{
@@ -269,14 +269,14 @@ export default {
       <div class="my-3">
         <label
           for="registerProfilePhoto"
-          class="dark:text-white block text-md font-medium leading-6 text-gray-900"
+          class="nb-label mb-1.5 block text-slate-700 dark:text-slate-300"
           >Profile Photo:</label
         >
         <div
-          class="flex rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md ps-3 py-1"
+          class="nb-field flex sm:max-w-md ps-3 py-1"
         >
           <input
-            class="dark:text-white block min-w-0 flex-1 border-0 bg-transparent py-1.5 pl-1 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
+            class="block min-w-0 flex-1 border-0 bg-transparent py-1.5 pl-1 text-slate-900 focus:ring-0 dark:text-white sm:text-sm sm:leading-6"
             type="file"
             id="registerProfilePhoto"
             @change="handleFileUpload"
@@ -292,14 +292,14 @@ export default {
       <div class="my-3">
         <label
           for="registerBio"
-          class="dark:text-white block text-md font-medium leading-6 text-gray-900"
+          class="nb-label mb-1.5 block text-slate-700 dark:text-slate-300"
           >Bio:</label
         >
         <div
-          class="flex rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md"
+          class="nb-field flex sm:max-w-md"
         >
           <textarea
-            class="dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
+            class="block flex-1 border-0 bg-transparent py-2 pl-3 text-slate-900 placeholder:text-slate-500 focus:ring-0 dark:text-white dark:placeholder:text-slate-400 sm:text-sm sm:leading-6"
             id="registerBio"
             placeholder="Tell us about yourself!"
             v-model="form.bio"
@@ -311,7 +311,7 @@ export default {
       </div>
       <div class="flex justify-center">
         <button
-          class="text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 font-medium rounded-lg text-md px-5 py-2.5 text-center my-4"
+          class="nb-btn my-4 bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 px-6 py-2.5 hover:bg-gradient-to-br"
           type="submit"
         >
           Register

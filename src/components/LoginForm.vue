@@ -49,14 +49,14 @@ export default {
       <div class="my-3">
         <label
           for="loginUserName"
-          class="dark:text-white block text-md font-medium leading-6 text-gray-900"
+          class="nb-label mb-1.5 block text-slate-700 dark:text-slate-300"
           >Username:</label
         >
         <div
-          class="flex rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md"
+          class="nb-field flex sm:max-w-md"
         >
           <input
-            class="dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
+            class="block flex-1 border-0 bg-transparent py-2 pl-3 text-slate-900 placeholder:text-slate-500 focus:ring-0 dark:text-white dark:placeholder:text-slate-400 sm:text-sm sm:leading-6"
             type="text"
             id="loginUserName"
             autocomplete="username"
@@ -69,14 +69,14 @@ export default {
       <div class="my-3">
         <label
           for="loginPassword"
-          class="dark:text-white block text-md font-medium leading-6 text-gray-900"
+          class="nb-label mb-1.5 block text-slate-700 dark:text-slate-300"
           >Password:</label
         >
         <div
-          class="flex rounded-md shadow-sm ring-2 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md"
+          class="nb-field flex sm:max-w-md"
         >
           <input
-            class="dark:text-white block flex-1 border-0 bg-transparent py-1.5 pl-3 text-gray-900 focus:ring-0 sm:text-sm sm:leading-6"
+            class="block flex-1 border-0 bg-transparent py-2 pl-3 text-slate-900 placeholder:text-slate-500 focus:ring-0 dark:text-white dark:placeholder:text-slate-400 sm:text-sm sm:leading-6"
             type="password"
             id="loginPassword"
             autocomplete="current-password"
@@ -88,7 +88,7 @@ export default {
       </div>
       <div class="flex justify-center">
         <button
-          class="text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 font-medium rounded-lg text-md px-5 py-2.5 text-center my-4"
+          class="nb-btn my-4 bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 px-6 py-2.5 hover:bg-gradient-to-br"
           type="submit"
         >
           Login

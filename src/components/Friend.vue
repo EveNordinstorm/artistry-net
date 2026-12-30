@@ -108,23 +108,35 @@ export default {
 </script>
 
 <template>
-  <div class="rounded bg-gray-200 dark:bg-blue-800 dark:text-white mb-4 p-2">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center" @click="navigateToProfile">
-        <img
-          class="w-14 h-14 rounded-full object-cover"
-          :src="profilePhoto"
-          alt="profile picture"
-        />
-        <p class="pl-5 text-2xl font-bold break-all">{{ userName }}</p>
-      </div>
-      <button
-        @click="toggleFollow"
-        type="button"
-        class="text-white bg-gradient-to-br from-red-400 to-blue-500 hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 font-medium rounded-lg text-lg px-3 py-1 text-center me-5"
+  <div
+    class="nb-card mb-4 flex items-center justify-between gap-3 p-3 shadow-block-sm shadow-blue-600 dark:shadow-blue-500"
+  >
+    <div
+      class="flex min-w-0 cursor-pointer items-center gap-3 sm:gap-4"
+      @click="navigateToProfile"
+    >
+      <img
+        class="nb-outline h-14 w-14 shrink-0 object-cover"
+        :src="profilePhoto"
+        alt="profile picture"
+      />
+      <p
+        class="min-w-0 font-display text-lg font-bold text-slate-900 [overflow-wrap:anywhere] dark:text-white sm:text-xl"
       >
-        {{ isFollowingState ? "Following" : "Follow" }}
-      </button>
+        {{ userName }}
+      </p>
     </div>
+    <button
+      @click="toggleFollow"
+      type="button"
+      class="nb-btn mr-1 shrink-0 px-3 py-2 hover:bg-gradient-to-bl sm:px-4"
+      :class="
+        isFollowingState
+          ? 'bg-blue-600'
+          : 'bg-gradient-to-br from-red-400 to-blue-500'
+      "
+    >
+      {{ isFollowingState ? "Following" : "Follow" }}
+    </button>
   </div>
 </template>

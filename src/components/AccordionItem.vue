@@ -13,11 +13,11 @@ export default {
 
 <template>
   <section
-    class="overflow-hidden rounded-xl border-2 bg-white shadow-sm transition-colors dark:bg-gray-800"
+    class="nb-card"
     :class="
       open
-        ? 'border-blue-600 dark:border-blue-500'
-        : 'border-gray-200 hover:border-blue-400 dark:border-gray-700 dark:hover:border-blue-500'
+        ? 'shadow-block shadow-blue-600 dark:shadow-blue-500'
+        : 'shadow-block-sm shadow-slate-900 dark:shadow-slate-200'
     "
   >
     <h2>
@@ -26,7 +26,7 @@ export default {
         type="button"
         class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-blue-300 dark:focus-visible:ring-blue-800"
         :class="
-          open ? 'cursor-default' : 'hover:bg-blue-50 dark:hover:bg-gray-700'
+          open ? 'cursor-default' : 'hover:bg-slate-200 dark:hover:bg-slate-800'
         "
         :aria-expanded="open"
         :aria-disabled="open"
@@ -35,12 +35,12 @@ export default {
       >
         <span>
           <span
-            class="block text-xl font-bold text-blue-700 dark:text-blue-300"
+            class="block font-display text-2xl font-bold text-blue-700 dark:text-blue-300"
             >{{ title }}</span
           >
           <span
             v-if="subtitle"
-            class="block text-sm text-gray-600 dark:text-gray-300"
+            class="block text-sm text-slate-600 dark:text-slate-300"
             >{{ subtitle }}</span
           >
         </span>

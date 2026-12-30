@@ -1,10 +1,12 @@
 <script>
+import PageHeader from "../components/PageHeader.vue";
 import Product from "../components/Product.vue";
 import axios from "../axios";
 
 export default {
   name: "Market",
   components: {
+    PageHeader,
     Product,
   },
   data() {
@@ -56,10 +58,17 @@ export default {
 </script>
 
 <template>
-  <img src="../assets/market.png" />
+  <PageHeader
+    title="Market"
+    subtitle="Buy art directly from the people who make it."
+    icon="store"
+    tone="blue"
+  />
 
-  <div v-for="product in products" :key="product.id">
+  <div class="grid gap-6 xl:grid-cols-2">
     <Product
+      v-for="product in products"
+      :key="product.id"
       :userId="product.userId"
       :userName="product.userName"
       :profilePhoto="product.profilePhoto"

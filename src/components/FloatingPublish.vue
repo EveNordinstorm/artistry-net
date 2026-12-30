@@ -76,7 +76,7 @@ export default {
       ref="panel"
       :class="
         open &&
-        'fixed inset-x-4 bottom-4 z-40 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-xl shadow-2xl ring-4 ring-white motion-safe:animate-slide-up dark:ring-gray-900 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[28rem]'
+        'fixed inset-x-4 bottom-4 z-40 max-h-[calc(100dvh-6rem)] overflow-y-auto pb-2 pr-2 motion-safe:animate-slide-up sm:left-auto sm:right-6 sm:bottom-6 sm:w-[28rem]'
       "
       @keydown.esc="collapse"
     >
@@ -101,7 +101,7 @@ export default {
       type="button"
       aria-controls="publish-panel"
       aria-expanded="false"
-      class="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-gradient-to-r from-red-400 to-red-600 px-5 py-3 text-lg font-bold text-white shadow-lg hover:bg-gradient-to-br focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 sm:bottom-6 sm:right-6"
+      class="nb-btn fixed bottom-5 right-5 z-40 bg-gradient-to-r from-red-400 to-red-600 px-5 py-3 text-lg hover:bg-gradient-to-br sm:bottom-6 sm:right-6"
       @click="expand"
     >
       <font-awesome-icon

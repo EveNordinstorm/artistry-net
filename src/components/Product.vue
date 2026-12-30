@@ -104,68 +104,77 @@ export default {
 </script>
 
 <template>
-  <div class="bg-blue-600 rounded-xl my-5 p-2">
-    <div
-      class="bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 p-5"
-    >
-      <div class="flex" @click="navigateToProfile(userName)">
-        <img
-          class="w-14 h-14 object-cover rounded-full"
-          :src="profilePhoto"
-          alt="profile picture"
-        />
-        <span
-          class="text-black dark:text-white pl-5 pt-2 text-3xl font-bold break-all"
-          >{{ userName }}</span
+  <article
+    class="nb-card flex h-full flex-col shadow-block shadow-blue-600 dark:shadow-blue-500"
+  >
+    <ImageCarousel
+      v-if="images.length"
+      :images="images"
+      alt="product photo"
+      class="border-0 border-b-2"
+    />
+    <div class="flex flex-1 flex-col p-4">
+      <div class="flex items-start justify-between gap-3">
+        <p
+          class="min-w-0 break-words font-display text-xl font-bold leading-tight text-slate-900 dark:text-white"
         >
-      </div>
-      <p class="text-black dark:text-white pt-3 text-xl">{{ title }}</p>
-      <ImageCarousel
-        v-if="images.length"
-        :images="images"
-        alt="product photo"
-      />
-      <div class="inline-block bg-blue-700 rounded-full my-3 mr-3">
-        <p class="py-1.5 px-4 text-xl font-bold text-white">
+          {{ title }}
+        </p>
+        <p
+          class="nb-outline shrink-0 bg-blue-600 px-3 py-1 font-display text-lg font-bold text-white"
+        >
           {{ formattedPrice }}
         </p>
       </div>
+      <div
+        class="mt-3 flex cursor-pointer items-center gap-3"
+        @click="navigateToProfile(userName)"
+      >
+        <img
+          class="nb-outline h-9 w-9 shrink-0 object-cover"
+          :src="profilePhoto"
+          alt="profile picture"
+        />
+        <span class="break-all font-bold text-slate-900 dark:text-white">{{
+          userName
+        }}</span>
+      </div>
 
-      <button
-        class="font-bold bg-gradient-to-br from-red-400 to-blue-700 text-white hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2"
-      >
-        Shop Now
-      </button>
-      <!-- Delete Button -->
-      <button
-        v-if="canDelete"
-        @click="confirmDelete"
-        class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:outline-none focus:ring-red-300 dark:focus:ring-red-800 font-medium rounded-lg text-sm text-center px-4 py-2.5"
-      >
-        Delete
-      </button>
+      <div class="mt-auto flex flex-wrap gap-3 pt-4">
+        <button
+          class="nb-btn bg-gradient-to-br from-red-400 to-blue-700 px-5 py-2 text-sm hover:bg-gradient-to-bl"
+        >
+          Shop Now
+        </button>
+        <!-- Delete Button -->
+        <button
+          v-if="canDelete"
+          @click="confirmDelete"
+          class="nb-btn bg-red-600 px-4 py-2 text-sm hover:bg-red-700"
+        >
+          Delete
+        </button>
+      </div>
 
       <!-- Confirmation Popup -->
       <div
         v-if="showConfirm"
-        class="fixed inset-0 flex items-center justify-center z-50"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
       >
-        <div
-          class="bg-white p-4 border rounded-lg shadow-lg dark:bg-gray-800 dark:border-gray-700"
-        >
-          <p class="text-gray-700 dark:text-gray-300">
+        <div class="nb-card p-5 shadow-block shadow-red-500">
+          <p class="font-bold text-slate-900 dark:text-white">
             Are you sure you want to delete this product?
           </p>
-          <div class="mt-4 flex justify-end">
+          <div class="mt-5 flex justify-end gap-3">
             <button
               @click="deleteProduct"
-              class="text-white bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg"
+              class="nb-btn bg-red-600 px-4 py-2 hover:bg-red-700"
             >
               Delete
             </button>
             <button
               @click="showConfirm = false"
-              class="text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg ml-2"
+              class="nb-outline px-4 py-2 font-bold text-slate-900 hover:bg-slate-200 dark:text-white dark:hover:bg-slate-800"
             >
               Cancel
             </button>
@@ -173,5 +182,5 @@ export default {
         </div>
       </div>
     </div>
-  </div>
+  </article>
 </template>

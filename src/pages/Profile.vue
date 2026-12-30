@@ -201,18 +201,18 @@ export default {
 <template>
   <ProfileBanner />
 
-  <div class="mb-4 border-b border-gray-200 dark:border-gray-700">
+  <div class="mb-6 border-b-2 border-slate-900 dark:border-slate-200">
     <ul
-      class="flex flex-wrap -mb-px text-sm font-bold text-center text-xl"
+      class="flex flex-wrap gap-2"
       id="default-styled-tab"
       data-tabs-toggle="#default-styled-tab-content"
-      data-tabs-active-classes="text-blue-800 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-400 border-blue-800 dark:border-blue-400"
-      data-tabs-inactive-classes="dark:border-transparent text-gray-500 hover:text-gray-600 dark:text-gray-400 border-gray-100 hover:border-gray-300 dark:border-gray-700 dark:hover:text-gray-300"
+      data-tabs-active-classes="nb-tab-active"
+      data-tabs-inactive-classes="nb-tab-idle"
       role="tablist"
     >
-      <li class="me-2" role="presentation">
+      <li role="presentation">
         <button
-          class="inline-block p-4 border-b-2 rounded-t-lg"
+          class="nb-tab"
           id="profile-styled-tab"
           data-tabs-target="#styled-profile"
           type="button"
@@ -223,9 +223,9 @@ export default {
           Profile
         </button>
       </li>
-      <li class="me-2" role="presentation">
+      <li role="presentation">
         <button
-          class="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"
+          class="nb-tab"
           id="products-styled-tab"
           data-tabs-target="#styled-products"
           type="button"
@@ -236,9 +236,9 @@ export default {
           Products
         </button>
       </li>
-      <li class="me-2" role="presentation">
+      <li role="presentation">
         <button
-          class="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300"
+          class="nb-tab"
           id="posts-styled-tab"
           data-tabs-target="#styled-posts"
           type="button"
@@ -258,19 +258,19 @@ export default {
       role="tabpanel"
       aria-labelledby="profile-tab"
     >
-      <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-800">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Bio</h3>
-        <p class="text-base font-normal dark:text-gray-400 py-3">{{ bio }}</p>
+      <div class="nb-card p-5">
+        <h3 class="nb-label text-blue-700 dark:text-blue-300">Bio</h3>
+        <p class="pt-3 text-slate-900 dark:text-white">{{ bio }}</p>
       </div>
     </div>
 
     <div
-      class="hidden p-4 rounded-lg bg-gray-50 dark:bg-gray-800"
+      class="hidden"
       id="styled-products"
       role="tabpanel"
       aria-labelledby="products-tab"
     >
-      <div v-if="products.length">
+      <div v-if="products.length" class="grid gap-6 xl:grid-cols-2">
         <div v-for="product in products" :key="product.id">
           <Product
             :userId="product.userId"
@@ -294,7 +294,7 @@ export default {
     </div>
 
     <div
-      class="hidden p-4 rounded-lg bg-gray-50 dark:bg-gray-800"
+      class="hidden"
       id="styled-posts"
       role="tabpanel"
       aria-labelledby="posts-tab"

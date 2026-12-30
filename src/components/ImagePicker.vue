@@ -72,18 +72,18 @@ export default {
 
 <template>
   <div
-    class="rounded-md bg-white p-3 shadow-sm ring-2 ring-inset ring-gray-300 dark:bg-blue-900 sm:max-w-md"
+    class="border-2 border-dashed border-slate-900 bg-white p-3 dark:border-slate-200 dark:bg-slate-950 sm:max-w-md"
   >
     <div class="flex items-center gap-4">
       <button
         type="button"
-        class="shrink-0 bg-gray-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-600 dark:hover:bg-gray-500"
+        class="nb-btn shrink-0 bg-blue-600 px-4 py-2 text-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
         :disabled="isFull"
         @click="$refs.input.click()"
       >
         {{ modelValue.length ? "Add more" : "Choose images" }}
       </button>
-      <span class="text-sm text-gray-900 dark:text-white">{{
+      <span class="text-sm font-medium text-slate-900 dark:text-white">{{
         modelValue.length
           ? `${modelValue.length} of ${maxImages} added`
           : `Up to ${maxImages}`
@@ -107,12 +107,12 @@ export default {
         <img
           :src="preview.url"
           :alt="`Image ${i + 1}: ${preview.file.name}`"
-          class="h-full w-full rounded-lg border-2 border-gray-200 object-cover"
+          class="nb-outline h-full w-full object-cover"
         />
         <button
           type="button"
           :aria-label="`Remove image ${i + 1}`"
-          class="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white shadow hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+          class="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center border-2 border-slate-900 bg-red-600 text-white hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
           @click="remove(i)"
         >
           <font-awesome-icon

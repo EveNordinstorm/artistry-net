@@ -1,5 +1,5 @@
 <script setup>
-import { defineProps } from "vue";
+import { useRoute } from "vue-router";
 
 const props = defineProps({
   open: {
@@ -7,90 +7,59 @@ const props = defineProps({
     default: false,
   },
 });
+
+const route = useRoute();
+
+const groups = [
+  [
+    { label: "Feed", href: "/", icon: "house" },
+    { label: "Market", href: "/market", icon: "store" },
+  ],
+  [
+    { label: "Friends", href: "/friends", icon: "user-group" },
+    { label: "Profile", href: "/profile", icon: "user" },
+    { label: "Saved", href: "/saved", icon: "bookmark" },
+    { label: "Likes", href: "/likes", icon: "heart" },
+  ],
+];
 </script>
 
 <template>
   <aside
     :class="{ '-translate-x-full': !props.open, 'translate-x-0': props.open }"
-    class="fixed z-10 mt-16 sm:mt-32 w-64 transition-transform -translate-x-full sm:translate-x-0 bg-white dark:bg-gray-900"
+    class="fixed z-10 mt-16 w-64 -translate-x-full border-b-2 border-r-2 border-slate-900 bg-slate-100 transition-transform dark:border-slate-200 dark:bg-slate-950 sm:mt-32 sm:translate-x-0 sm:border-0"
     aria-label="Leftbar"
   >
-    <div class="h-full px-3 py-4 overflow-y-auto">
-      <ul class="space-y-2 font-medium">
-        <li>
-          <a
-            href="/"
-            class="flex items-center p-2 text-red-600 rounded-lg dark:text-white hover:bg-red-200 dark:hover:bg-gray-700 group"
-          >
-            <font-awesome-icon
-              icon="house"
-              class="flex-shrink-0 w-5 h-5 text-red-600 transition duration-75 dark:text-blue-400 group-hover:text-blue-900 dark:group-hover:text-white"
-            />
-            <span class="ms-3">Feed</span>
-          </a>
-        </li>
-        <li>
-          <a
-            href="/market"
-            class="flex items-center p-2 text-red-600 rounded-lg dark:text-white hover:bg-red-200 dark:hover:bg-gray-700 group"
-          >
-            <font-awesome-icon
-              icon="store"
-              class="flex-shrink-0 w-5 h-5 text-red-600 transition duration-75 dark:text-blue-400 group-hover:text-blue-900 dark:group-hover:text-white"
-            />
-            <span class="ms-3">Market</span>
-          </a>
-        </li>
-      </ul>
+    <div class="h-full overflow-y-auto px-3 py-4">
       <ul
-        class="pt-4 mt-4 space-y-2 font-medium border-t border-gray-200 dark:border-gray-700"
+        v-for="(links, i) in groups"
+        :key="i"
+        class="space-y-2 font-bold"
+        :class="
+          i ? 'mt-4 border-t-2 border-slate-900 pt-4 dark:border-slate-200' : ''
+        "
       >
-        <li>
+        <li v-for="link in links" :key="link.href">
           <a
-            href="/friends"
-            class="flex items-center p-2 text-red-600 rounded-lg dark:text-white hover:bg-red-200 dark:hover:bg-gray-700 group"
+            :href="link.href"
+            :aria-current="route.path === link.href ? 'page' : null"
+            class="relative flex items-center border-2 p-2 text-slate-900 dark:text-white"
+            :class="
+              route.path === link.href
+                ? 'border-slate-900 bg-slate-50 pl-4 shadow-block-sm shadow-red-500 dark:border-slate-200 dark:bg-slate-900 dark:shadow-blue-500'
+                : 'border-transparent hover:border-slate-900 hover:bg-slate-50 dark:hover:border-slate-200 dark:hover:bg-slate-900'
+            "
           >
+            <span
+              v-if="route.path === link.href"
+              aria-hidden="true"
+              class="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-red-400 to-blue-500"
+            ></span>
             <font-awesome-icon
-              icon="user-group"
-              class="w-5 h-5 text-red-600 transition duration-75 dark:text-blue-400 group-hover:text-blue-900 dark:group-hover:text-white"
+              :icon="link.icon"
+              class="h-5 w-5 shrink-0 text-red-600 dark:text-blue-400"
             />
-            <span class="ms-3">Friends</span>
-          </a>
-        </li>
-        <li>
-          <a
-            href="/profile"
-            class="flex items-center p-2 text-red-600 rounded-lg dark:text-white hover:bg-red-200 dark:hover:bg-gray-700 group"
-          >
-            <font-awesome-icon
-              icon="user"
-              class="flex-shrink-0 w-5 h-5 text-red-600 transition duration-75 dark:text-blue-400 group-hover:text-blue-900 dark:group-hover:text-white"
-            />
-            <span class="ms-3">Profile</span>
-          </a>
-        </li>
-        <li>
-          <a
-            href="/saved"
-            class="flex items-center p-2 text-red-600 rounded-lg dark:text-white hover:bg-red-200 dark:hover:bg-gray-700 group"
-          >
-            <font-awesome-icon
-              icon="bookmark"
-              class="flex-shrink-0 w-5 h-5 text-red-600 transition duration-75 dark:text-blue-400 group-hover:text-blue-900 dark:group-hover:text-white"
-            />
-            <span class="ms-3">Saved</span>
-          </a>
-        </li>
-        <li>
-          <a
-            href="/likes"
-            class="flex items-center p-2 text-red-600 rounded-lg dark:text-white hover:bg-red-200 dark:hover:bg-gray-700 group"
-          >
-            <font-awesome-icon
-              icon="heart"
-              class="flex-shrink-0 w-5 h-5 text-red-600 transition duration-75 dark:text-blue-400 group-hover:text-blue-900 dark:group-hover:text-white"
-            />
-            <span class="ms-3">Likes</span>
+            <span class="ms-3">{{ link.label }}</span>
           </a>
         </li>
       </ul>

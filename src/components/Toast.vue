@@ -54,7 +54,7 @@ export default {
     >
       <div
         v-if="toast"
-        class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border-2 border-blue-600 bg-white p-4 shadow-lg dark:border-blue-500 dark:bg-gray-800"
+        class="pointer-events-auto flex w-full max-w-sm items-start gap-3 nb-card p-4 shadow-block shadow-blue-600 dark:shadow-blue-500"
         @mouseenter="stopTimer"
         @mouseleave="startTimer"
         @focusin="stopTimer"
@@ -63,15 +63,15 @@ export default {
         <div class="min-w-0 flex-1">
           <p
             v-if="toast.requiresAccount"
-            class="text-lg font-bold text-blue-700 dark:text-blue-300"
+            class="font-display text-lg font-bold text-blue-700 dark:text-blue-300"
           >
             Account required
           </p>
-          <p class="text-gray-900 dark:text-white">{{ toast.message }}</p>
+          <p class="font-medium text-slate-900 dark:text-white">{{ toast.message }}</p>
           <button
             v-if="toast.requiresAccount"
             type="button"
-            class="mt-3 rounded-lg bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-gradient-to-br focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800"
+            class="nb-btn mt-3 bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 px-4 py-2 text-sm hover:bg-gradient-to-br"
             @click="goToLogin"
           >
             Login or register
@@ -80,7 +80,7 @@ export default {
         <button
           type="button"
           aria-label="Dismiss"
-          class="-mr-1 -mt-1 shrink-0 rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-300 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white dark:focus:ring-blue-800"
+          class="-mr-1 -mt-1 shrink-0 p-2 text-slate-600 hover:bg-slate-200 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
           @click="hideToast"
         >
           <font-awesome-icon

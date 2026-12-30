@@ -93,14 +93,14 @@ export default {
 <template>
   <header class="antialiased">
     <nav
-      class="fixed z-50 h-16 w-full border-b border-gray-200 bg-white px-4 py-2 dark:border-gray-700 dark:bg-gray-900 sm:pointer-events-none sm:h-auto sm:border-b-0 sm:bg-transparent sm:py-2.5 dark:sm:bg-transparent lg:px-6"
+      class="fixed z-50 h-16 w-full border-b-2 border-slate-900 bg-slate-100 px-4 py-2 dark:border-slate-200 dark:bg-slate-950 sm:pointer-events-none sm:h-auto sm:border-b-0 sm:bg-transparent sm:py-2.5 dark:sm:bg-transparent lg:px-6"
     >
       <div class="flex justify-between sm:flex-wrap">
         <div class="pointer-events-auto flex justify-start items-center">
           <button
             @click="$emit('toggle-leftbar')"
             id="toggleLeftbar"
-            class="p-2 mr-2 text-red rounded-lg cursor-pointer lg:hidden hover:text-white hover:bg-red-800 dark:hover:bg-blue-800 focus:bg-gray-300 dark:focus:bg-gray-700 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
+            class="nb-outline mr-3 cursor-pointer p-2 text-slate-900 hover:bg-slate-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 dark:text-white dark:hover:bg-slate-800 lg:hidden"
           >
             <font-awesome-icon
               icon="bars"
@@ -129,7 +129,7 @@ export default {
           <button
             @click="toggleDarkMode"
             type="button"
-            class="p-2.5 bg-blue-600 rounded-lg hover:bg-blue-900 focus:ring-2 focus:ring-blue-800"
+            class="nb-btn bg-blue-600 p-2 hover:bg-blue-700"
           >
             <font-awesome-icon
               icon="moon"
@@ -141,7 +141,7 @@ export default {
           <button
             v-if="!isLoggedIn"
             type="button"
-            class="text-white bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 hover:bg-gradient-to-br focus:ring-2 focus:outline-none focus:ring-blue-800 font-medium rounded-lg text-md px-5 py-2.5"
+            class="nb-btn bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 px-5 py-2 hover:bg-gradient-to-br"
             @click="goToLogin"
           >
             <span class="sr-only">Login</span>
@@ -152,7 +152,7 @@ export default {
           <button
             v-else
             type="button"
-            class="text-sm bg-gray-800 rounded-full focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
+            class="nb-outline bg-slate-900 shadow-block-sm shadow-slate-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 dark:shadow-slate-200"
             id="user-menu-button"
             @click="toggleDropdown"
             aria-expanded="dropdownOpen"
@@ -160,7 +160,7 @@ export default {
           >
             <span class="sr-only">Open user menu</span>
             <img
-              class="w-10 h-10 object-cover rounded-full"
+              class="block h-10 w-10 object-cover"
               :src="profilePhoto"
               alt="profile photo"
             />
@@ -169,24 +169,24 @@ export default {
           <!-- Dropdown Menu -->
           <div
             v-if="dropdownOpen"
-            class="dropdown-menu absolute right-0 w-56 text-base list-none bg-white rounded divide-y divide-gray-100 shadow dark:bg-gray-700 dark:divide-gray-600"
+            class="dropdown-menu nb-card absolute right-0 w-56 list-none divide-y-2 divide-slate-900 text-base shadow-block shadow-blue-600 dark:divide-slate-200 dark:shadow-blue-500"
             id="dropdown"
           >
             <div class="py-3 px-4">
               <span
-                class="block text-sm font-semibold text-gray-900 dark:text-white"
+                class="block font-display text-base font-bold text-slate-900 dark:text-white"
                 >{{ userName }}</span
               >
               <span
-                class="block text-sm text-gray-500 truncate dark:text-gray-400"
+                class="block truncate text-sm text-slate-500 dark:text-slate-400"
                 >{{ email }}</span
               >
             </div>
-            <ul class="py-1 text-gray-500 dark:text-gray-400">
+            <ul class="py-1 font-medium text-slate-700 dark:text-slate-300">
               <li>
                 <a
                   href="/profile"
-                  class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+                  class="block py-2 px-4 text-sm hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   My profile
                 </a>
@@ -194,11 +194,11 @@ export default {
               <li>
                 <a
                   href="/likes"
-                  class="flex items-center py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+                  class="flex items-center py-2 px-4 text-sm hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   <font-awesome-icon
                     icon="heart"
-                    class="mr-2 w-4 h-4 text-gray-400"
+                    class="mr-2 h-4 w-4 text-red-600 dark:text-blue-400"
                   />
                   My likes
                 </a>
@@ -206,11 +206,11 @@ export default {
               <li>
                 <a
                   href="/saved"
-                  class="flex items-center py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+                  class="flex items-center py-2 px-4 text-sm hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   <font-awesome-icon
                     icon="bookmark"
-                    class="mr-2 w-4 h-4 text-gray-400"
+                    class="mr-2 h-4 w-4 text-red-600 dark:text-blue-400"
                   />
                   My saved
                 </a>
@@ -218,7 +218,7 @@ export default {
               <li>
                 <a
                   @click="logout"
-                  class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
+                  class="block cursor-pointer py-2 px-4 text-sm hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   Sign out
                 </a>

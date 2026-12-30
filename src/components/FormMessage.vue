@@ -11,7 +11,7 @@ export default {
 <template>
   <p
     :role="success ? 'status' : 'alert'"
-    class="mt-4 flex items-center gap-3 rounded-lg px-4 py-3 font-bold text-white"
+    class="nb-outline mt-5 flex items-center gap-3 px-4 py-3 font-bold text-white"
     :class="success ? 'bg-green-600' : 'bg-red-600'"
   >
     <font-awesome-icon

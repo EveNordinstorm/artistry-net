@@ -41,6 +41,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    embedded: {
+      type: Boolean,
+      default: false,
+    },
   },
 
   data() {
@@ -462,26 +466,45 @@ export default {
 </script>
 
 <template>
-  <div class="bg-blue-600 rounded-xl my-5 p-2">
-    <div class="bg-white dark:bg-gray-800 border-gray-200 rounded-lg p-5">
-      <div class="flex" @click="navigateToProfile(userName)">
+  <div
+    class="nb-card"
+    :class="
+      embedded
+        ? 'mt-5 bg-slate-100 dark:bg-slate-950'
+        : 'my-6 shadow-block shadow-blue-600 dark:shadow-blue-500'
+    "
+  >
+    <div class="p-5">
+      <div
+        class="flex cursor-pointer items-center gap-4"
+        @click="navigateToProfile(userName)"
+      >
         <img
-          class="w-14 h-14 object-cover rounded-full"
+          class="nb-outline h-14 w-14 shrink-0 object-cover"
           :src="profilePhoto"
           alt="profile picture"
         />
-        <span
-          class="text-black dark:text-white pl-5 pt-2 text-3xl font-bold break-all"
-          >{{ userName }}</span
-        >
+        <div class="min-w-0">
+          <span
+            class="block break-all font-display text-2xl font-bold leading-tight text-slate-900 dark:text-white"
+            >{{ userName }}</span
+          >
+          <p class="nb-label mt-1 text-slate-500 dark:text-slate-400">
+            {{ formattedDateTime }}
+          </p>
+        </div>
       </div>
-      <p class="text-black dark:text-white text-right font-bold">
-        {{ formattedDateTime }}
+      <ImageCarousel
+        v-if="images.length"
+        :images="images"
+        alt="post photo"
+        class="-mx-5 mt-5 border-x-0"
+      />
+      <p v-if="description" class="pt-4 text-slate-900 dark:text-white">
+        {{ description }}
       </p>
-      <p class="text-black dark:text-white pt-3">{{ description }}</p>
-      <ImageCarousel v-if="images.length" :images="images" alt="post photo" />
 
-      <div class="flex flex-wrap items-center gap-x-2">
+      <div class="flex flex-wrap items-center gap-x-2 sm:gap-x-3">
         <button
           type="button"
           @click="runOnce(toggleLike)"
@@ -490,12 +513,9 @@ export default {
           :class="
             liked ? 'bg-red-600' : 'bg-gradient-to-br from-red-400 to-blue-500'
           "
-          class="mt-3 text-white hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 inline-flex items-center gap-1.5 font-medium rounded-lg text-sm px-2.5 sm:px-4 py-2.5"
+          class="nb-btn mt-4 gap-1.5 px-2 py-2 text-sm hover:bg-gradient-to-bl sm:px-4"
         >
-          <font-awesome-icon
-            icon="heart"
-            class="flex-shrink-0 w-5 h-5 text-white"
-          />
+          <font-awesome-icon icon="heart" class="h-5 w-5 shrink-0" />
           <span v-if="counts.likes !== undefined">{{
             formatCount(counts.likes)
           }}</span>
@@ -511,12 +531,9 @@ export default {
               ? 'bg-blue-600'
               : 'bg-gradient-to-br from-red-400 to-blue-500'
           "
-          class="mt-3 text-white hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 inline-flex items-center gap-1.5 font-medium rounded-lg text-sm px-2.5 sm:px-4 py-2.5"
+          class="nb-btn mt-4 gap-1.5 px-2 py-2 text-sm hover:bg-gradient-to-bl sm:px-4"
         >
-          <font-awesome-icon
-            icon="comment"
-            class="flex-shrink-0 w-5 h-5 text-white"
-          />
+          <font-awesome-icon icon="comment" class="h-5 w-5 shrink-0" />
           <span>{{ formatCount(comments.length) }}</span>
         </button>
 
@@ -530,12 +547,9 @@ export default {
               ? 'bg-blue-600'
               : 'bg-gradient-to-br from-red-400 to-blue-500'
           "
-          class="mt-3 text-white hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 inline-flex items-center gap-1.5 font-medium rounded-lg text-sm px-2.5 sm:px-4 py-2.5"
+          class="nb-btn mt-4 gap-1.5 px-2 py-2 text-sm hover:bg-gradient-to-bl sm:px-4"
         >
-          <font-awesome-icon
-            icon="share"
-            class="flex-shrink-0 w-5 h-5 text-white"
-          />
+          <font-awesome-icon icon="share" class="h-5 w-5 shrink-0" />
           <span v-if="counts.shares !== undefined">{{
             formatCount(counts.shares)
           }}</span>
@@ -549,12 +563,9 @@ export default {
           :class="
             saved ? 'bg-blue-600' : 'bg-gradient-to-br from-red-400 to-blue-500'
           "
-          class="mt-3 text-white hover:bg-gradient-to-bl focus:ring-4 focus:outline-none focus:ring-blue-300 dark:focus:ring-blue-800 inline-flex items-center gap-1.5 font-medium rounded-lg text-sm px-2.5 sm:px-4 py-2.5"
+          class="nb-btn mt-4 gap-1.5 px-2 py-2 text-sm hover:bg-gradient-to-bl sm:px-4"
         >
-          <font-awesome-icon
-            icon="bookmark"
-            class="flex-shrink-0 w-5 h-5 text-white"
-          />
+          <font-awesome-icon icon="bookmark" class="h-5 w-5 shrink-0" />
           <span v-if="counts.saves !== undefined">{{
             formatCount(counts.saves)
           }}</span>
@@ -564,7 +575,7 @@ export default {
         <button
           v-if="canDelete"
           @click="confirmDelete"
-          class="mt-3 text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:outline-none focus:ring-red-300 dark:focus:ring-red-800 font-medium rounded-lg text-sm text-center px-4 py-2.5"
+          class="nb-btn mt-4 bg-red-600 px-4 py-2 text-sm hover:bg-red-700"
         >
           Delete
         </button>
@@ -572,24 +583,22 @@ export default {
         <!-- Confirmation Popup -->
         <div
           v-if="showConfirm"
-          class="fixed inset-0 flex items-center justify-center z-50"
+          class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
         >
-          <div
-            class="bg-white p-3 border rounded-lg shadow-lg dark:bg-gray-800 dark:border-gray-700"
-          >
-            <p class="text-gray-700 dark:text-gray-300">
+          <div class="nb-card p-5 shadow-block shadow-red-500">
+            <p class="font-bold text-slate-900 dark:text-white">
               Are you sure you want to delete this post?
             </p>
-            <div class="mt-4 flex justify-end">
+            <div class="mt-5 flex justify-end gap-3">
               <button
                 @click="deletePost"
-                class="text-white bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg"
+                class="nb-btn bg-red-600 px-4 py-2 hover:bg-red-700"
               >
                 Delete
               </button>
               <button
                 @click="showConfirm = false"
-                class="text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg ml-2"
+                class="nb-outline px-4 py-2 font-bold text-slate-900 hover:bg-slate-200 dark:text-white dark:hover:bg-slate-800"
               >
                 Cancel
               </button>
@@ -601,13 +610,13 @@ export default {
       <section
         v-if="showCommentsSection || comments.length"
         aria-label="Comments"
-        class="mt-4 rounded-lg bg-gray-100 p-4 dark:bg-gray-700"
+        class="nb-outline mt-5 bg-slate-100 p-4 dark:bg-slate-950"
       >
-        <h3 class="font-bold text-blue-700 dark:text-blue-300">Comments</h3>
+        <h3 class="nb-label text-blue-700 dark:text-blue-300">Comments</h3>
 
         <p
           v-if="comments.length === 0"
-          class="my-3 text-gray-600 dark:text-gray-300"
+          class="my-3 text-slate-600 dark:text-slate-300"
         >
           No comments yet
         </p>
@@ -620,9 +629,9 @@ export default {
           <li
             v-for="comment in visibleComments"
             :key="comment.id"
-            class="break-words rounded-lg bg-white px-3 py-2 text-black dark:bg-gray-800 dark:text-white"
+            class="break-words border-l-4 border-blue-600 bg-slate-50 px-3 py-2 text-slate-900 dark:border-blue-500 dark:bg-slate-900 dark:text-white"
           >
-            <span class="font-semibold">{{ comment.userName }}:</span>
+            <span class="font-bold">{{ comment.userName }}:</span>
             {{ comment.commentText }}
           </li>
         </ul>
@@ -630,18 +639,18 @@ export default {
         <form
           v-if="showCommentsSection"
           @submit.prevent="runOnce(addComment)"
-          class="mt-3 flex items-center"
+          class="mt-4 flex items-center gap-3 pr-1"
         >
           <input
             v-model="newComment"
             type="text"
             placeholder="Add a comment..."
             aria-label="Add a comment"
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-800 dark:text-white focus:outline-none focus:ring focus:border-blue-300"
+            class="nb-input w-full px-3 py-2"
           />
           <button
             type="submit"
-            class="ml-2 text-white bg-blue-600 hover:bg-blue-700 font-medium rounded-lg text-sm px-4 py-2 focus:outline-none focus:ring focus:ring-blue-300"
+            class="nb-btn bg-blue-600 px-4 py-2 text-sm hover:bg-blue-700"
           >
             Add
           </button>
@@ -649,7 +658,7 @@ export default {
 
         <button
           type="button"
-          class="group mt-3 flex items-center gap-2 rounded font-medium text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 dark:text-blue-300"
+          class="group mt-3 flex items-center gap-2 font-bold text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 dark:text-blue-300"
           :aria-expanded="showCommentsSection"
           @click="toggleCommentsSection"
         >

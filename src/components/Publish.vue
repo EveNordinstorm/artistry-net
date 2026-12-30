@@ -18,6 +18,10 @@ export default {
   data() {
     return {
       activeTab: "post",
+      tabs: [
+        ["post", "Post"],
+        ["sell", "Sell"],
+      ],
     };
   },
   methods: {
@@ -36,63 +40,46 @@ export default {
 </script>
 
 <template>
-  <div class="relative flex items-center justify-center bg-blue-600 rounded-xl">
+  <div class="nb-card relative shadow-block shadow-red-500">
     <button
       v-if="collapsible"
       type="button"
       aria-label="Collapse"
       title="Collapse"
-      class="absolute right-3 top-5 z-30 rounded-lg p-3 text-white hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-white"
+      class="absolute right-1 top-1 z-30 p-3 text-white hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
       @click="$emit('collapse')"
     >
-      <font-awesome-icon
-        icon="chevron-down"
-        class="block h-5 w-5"
-      />
+      <font-awesome-icon icon="chevron-down" class="block h-5 w-5" />
     </button>
-    <div class="block w-full z-0 md:z-20">
+    <div class="block w-full">
       <ul
-        class="flex flex-wrap text-xl font-medium text-center p-3 text-gray-500 border-b border-gray-200 rounded-t-lg bg-blue-600 dark:border-gray-700 dark:text-gray-400"
+        class="flex border-b-2 border-slate-900 bg-blue-600 font-display text-lg font-bold dark:border-slate-200"
         id="defaultTab"
         role="tablist"
       >
-        <li class="me-2">
+        <li v-for="[tab, label] in tabs" :key="tab">
           <button
-            id="post-tab"
+            :id="`${tab}-tab`"
             type="button"
             role="tab"
-            aria-controls="post"
-            :aria-selected="activeTab === 'post'"
-            @click="activeTab = 'post'"
+            :aria-controls="tab"
+            :aria-selected="activeTab === tab"
+            @click="activeTab = tab"
             :class="[
-              'inline-block py-4 px-6 rounded-ss-lg transition',
-              activeTab === 'post'
-                ? 'bg-white text-blue-600'
-                : 'bg-blue-600 text-white hover:bg-blue-500',
+              'border-r-2 border-slate-900 px-6 py-3 uppercase tracking-wide transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-blue-300 dark:border-slate-200',
+              activeTab === tab
+                ? 'bg-slate-50 text-blue-700 dark:bg-slate-900 dark:text-white'
+                : 'text-white hover:bg-blue-500',
             ]"
           >
-            Post
-          </button>
-        </li>
-        <li class="me-2">
-          <button
-            id="sell-tab"
-            type="button"
-            role="tab"
-            aria-controls="sell"
-            :aria-selected="activeTab === 'sell'"
-            @click="activeTab = 'sell'"
-            :class="[
-              'inline-block py-4 px-6 transition',
-              activeTab === 'sell'
-                ? 'bg-white text-blue-600'
-                : 'bg-blue-600 text-white hover:bg-blue-500',
-            ]"
-          >
-            Sell
+            {{ label }}
           </button>
         </li>
       </ul>
+      <div
+        aria-hidden="true"
+        class="h-1.5 bg-gradient-to-r from-red-400 to-blue-500"
+      ></div>
       <div id="defaultTabContent">
         <div
           :class="{ hidden: activeTab !== 'post', block: activeTab === 'post' }"
