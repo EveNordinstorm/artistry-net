@@ -13,6 +13,7 @@ const route = useRoute();
 const groups = [
   [
     { label: "Feed", href: "/", icon: "house" },
+    { label: "Explore", href: "/explore", icon: "compass" },
     { label: "Market", href: "/market", icon: "store" },
   ],
   [
