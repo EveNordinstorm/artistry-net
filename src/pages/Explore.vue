@@ -1,5 +1,6 @@
 <script>
 import PageHeader from "../components/PageHeader.vue";
+import ScrollTopButton from "../components/ScrollTopButton.vue";
 import Post from "../components/Post.vue";
 import FormMessage from "../components/FormMessage.vue";
 import Pagination from "../components/Pagination.vue";
@@ -13,6 +14,7 @@ const TYPING_DELAY = 350;
 export default {
   name: "Explore",
   components: {
+    ScrollTopButton,
     PageHeader,
     Post,
     FormMessage,
@@ -209,4 +211,5 @@ export default {
     :disabled="isLoading"
     @change="changePage"
   />
+  <ScrollTopButton />
 </template>

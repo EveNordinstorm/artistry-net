@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import "@fontsource-variable/space-grotesk";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
+  faArrowUp,
   faBars,
   faBookmark,
   faCheckCircle,
@@ -92,6 +93,7 @@ router.beforeEach((to) => {
 });
 
 library.add(
+  faArrowUp,
   faBars,
   faBookmark,
   faCheckCircle,

@@ -1,5 +1,6 @@
 <script>
 import PageHeader from "../components/PageHeader.vue";
+import ScrollTopButton from "../components/ScrollTopButton.vue";
 import Friend from "../components/Friend.vue";
 import UserSearch from "../components/UserSearch.vue";
 import axios from "../axios";
@@ -7,6 +8,7 @@ import { decodeToken } from "../utilities/JwtHelper";
 
 export default {
   components: {
+    ScrollTopButton,
     PageHeader,
     Friend,
     UserSearch,
@@ -192,4 +194,5 @@ export default {
       />
     </div>
   </div>
+  <ScrollTopButton />
 </template>

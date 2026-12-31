@@ -1,5 +1,6 @@
 <script>
 import PageHeader from "../components/PageHeader.vue";
+import ScrollTopButton from "../components/ScrollTopButton.vue";
 import Product from "../components/Product.vue";
 import ProductFilters from "../components/ProductFilters.vue";
 import FormMessage from "../components/FormMessage.vue";
@@ -14,6 +15,7 @@ const FILTERS = ["search", "category", "minPrice", "maxPrice"];
 export default {
   name: "Market",
   components: {
+    ScrollTopButton,
     PageHeader,
     Product,
     ProductFilters,
@@ -196,4 +198,5 @@ export default {
     :disabled="isLoading"
     @change="changePage"
   />
+  <ScrollTopButton />
 </template>
