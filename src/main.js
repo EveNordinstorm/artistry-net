@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import "@fontsource-variable/space-grotesk";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
+  faArrowUp,
   faBars,
   faBookmark,
   faCheckCircle,
@@ -11,8 +12,10 @@ import {
   faChevronRight,
   faCircleXmark,
   faComment,
+  faCompass,
   faHeart,
   faHouse,
+  faMagnifyingGlass,
   faMoon,
   faPlus,
   faShare,
@@ -25,6 +28,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import "./style.css";
 import App from "./App.vue";
 import Home from "./pages/Home.vue";
+import Explore from "./pages/Explore.vue";
 import Profile from "./pages/Profile.vue";
 import VisitProfile from "./pages/VisitProfile.vue";
 import Market from "./pages/Market.vue";
@@ -38,6 +42,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/", component: Home },
+    { path: "/explore", component: Explore },
     {
       path: "/profile",
       component: Profile,
@@ -77,12 +82,18 @@ const router = createRouter({
 });
 
 router.beforeEach((to) => {
-  if (to.meta.requiresAuth && !sessionStorage.getItem("authToken")) {
+  const loggedIn = !!sessionStorage.getItem("authToken");
+  // The home feed is personal, so guests start on Explore
+  if (to.path === "/" && !loggedIn) {
+    return { path: "/explore" };
+  }
+  if (to.meta.requiresAuth && !loggedIn) {
     return { path: "/login", query: { redirect: to.fullPath } };
   }
 });
 
 library.add(
+  faArrowUp,
   faBars,
   faBookmark,
   faCheckCircle,
@@ -91,8 +102,10 @@ library.add(
   faChevronRight,
   faCircleXmark,
   faComment,
+  faCompass,
   faHeart,
   faHouse,
+  faMagnifyingGlass,
   faMoon,
   faPlus,
   faShare,

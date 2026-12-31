@@ -1,10 +1,12 @@
 <script>
 import Publish from "./Publish.vue";
+import ScrollTopButton from "./ScrollTopButton.vue";
 
 export default {
   name: "FloatingPublish",
   components: {
     Publish,
+    ScrollTopButton,
   },
   emits: ["postCreated"],
   data() {
@@ -111,4 +113,5 @@ export default {
       Create
     </button>
   </Transition>
+  <ScrollTopButton :show="scrolledPast && !open" raised />
 </template>

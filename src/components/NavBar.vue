@@ -66,11 +66,12 @@ export default {
       this.$router.push("/login");
     },
     async logout() {
+      this.dropdownOpen = false;
       try {
         await this.$store.dispatch("logout");
         sessionStorage.removeItem("authToken");
         sessionStorage.removeItem("userData");
-        this.$router.push("/");
+        this.$router.push("/explore");
       } catch (error) {
         console.error("Logout failed:", error);
       }

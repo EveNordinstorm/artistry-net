@@ -45,6 +45,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    compact: {
+      type: Boolean,
+      default: false,
+    },
   },
 
   data() {
@@ -504,7 +508,10 @@ export default {
         {{ description }}
       </p>
 
-      <div class="flex flex-wrap items-center gap-x-2 sm:gap-x-3">
+      <div
+        class="flex flex-wrap items-center gap-x-2"
+        :class="compact ? '[&>button]:!px-2' : 'sm:gap-x-3'"
+      >
         <button
           type="button"
           @click="runOnce(toggleLike)"

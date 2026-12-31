@@ -2,12 +2,20 @@
 import FloatingPublish from "../components/FloatingPublish.vue";
 import Post from "../components/Post.vue";
 import SharedPost from "../components/SharedPost.vue";
+import FormMessage from "../components/FormMessage.vue";
+import Pagination from "../components/Pagination.vue";
 import axios from "../axios";
+import { getErrorMessage } from "../utilities/errors";
+import { pageFromQuery, readPaging } from "../utilities/paging";
+
+const PAGE_SIZE = 12;
 
 export default {
   name: "Home",
   components: {
     FloatingPublish,
+    FormMessage,
+    Pagination,
     Post,
     SharedPost,
   },
@@ -15,13 +23,16 @@ export default {
     return {
       currentUser: null,
       postsAndShares: [],
+      page: 1,
+      totalPages: null,
+      hasNext: false,
       isLoading: true,
       error: null,
     };
   },
   async created() {
     try {
-      await this.fetchPostsAndShares();
+      await this.fetchPostsAndShares(pageFromQuery(this.$route.query));
     } catch (error) {
       console.error("Error during component creation:", error);
       this.error = "Error initializing component.";
@@ -29,14 +40,32 @@ export default {
     }
   },
   methods: {
-    async fetchPostsAndShares() {
+    async fetchPostsAndShares(page = 1) {
+      this.isLoading = true;
+      this.error = null;
       try {
-        const [postsResponse, sharesResponse] = await Promise.all([
-          axios.get("/posts"),
-          axios.get("/shares"),
-        ]);
+        const response = await axios.get("/feed", {
+          params: { page, pageSize: PAGE_SIZE },
+        });
 
-        const posts = postsResponse.data.map((post) => ({
+        const paging = readPaging(response, page, PAGE_SIZE);
+        // A page past the end
+        if (!response.data.length && page > 1) {
+          await this.changePage(Math.min(paging.totalPages || 1, page - 1));
+          return;
+        }
+        this.page = page;
+        this.totalPages = paging.totalPages;
+        this.hasNext = paging.hasNext;
+
+        const feedPosts = response.data
+          .filter((item) => item.type === "post")
+          .map((item) => item.post);
+        const feedShares = response.data
+          .filter((item) => item.type === "share")
+          .map((item) => item.share);
+
+        const posts = feedPosts.map((post) => ({
           type: "post",
           data: {
             ...post,
@@ -51,7 +80,7 @@ export default {
           date: new Date(post.postDateTime),
         }));
 
-        const shares = sharesResponse.data.map((share) => ({
+        const shares = feedShares.map((share) => ({
           type: "share",
           data: {
             ...share,
@@ -82,14 +111,22 @@ export default {
         }));
 
         this.postsAndShares = [...posts, ...shares].sort(
-          (a, b) => b.date - a.date
+          (a, b) => b.date - a.date,
         );
         this.isLoading = false;
       } catch (error) {
         console.error("Error fetching posts or shares:", error);
-        this.error = "Error fetching posts or shares.";
+        this.error = getErrorMessage(
+          error,
+          "Your feed couldn't be loaded. Please try again.",
+        );
         this.isLoading = false;
       }
+    },
+    async changePage(page) {
+      this.$router.replace({ query: page > 1 ? { page } : {} });
+      await this.fetchPostsAndShares(page);
+      window.scrollTo({ top: 0 });
     },
     handlePostCreated(newPost) {
       const post = {
@@ -143,7 +180,7 @@ export default {
     handleShareRemoved(postId) {
       this.postsAndShares = this.postsAndShares.filter(
         (item) =>
-          !(item.type === "share" && item.data.postDetails.id === postId)
+          !(item.type === "share" && item.data.postDetails.id === postId),
       );
     },
   },
@@ -164,6 +201,28 @@ export default {
   <FloatingPublish @postCreated="handlePostCreated" />
   <div class="text-black dark:text-white mt-5 text-center" v-if="isLoading">
     Loading...
+  </div>
+  <FormMessage v-else-if="error" :message="error" />
+  <div
+    v-else-if="!postsAndShares.length"
+    class="nb-card mt-6 p-5 text-center text-slate-900 dark:text-white"
+  >
+    <p class="font-display text-xl font-bold">Your feed is empty</p>
+    <p class="mt-2">Posts from you and the people you follow appear here.</p>
+    <div class="mt-4 flex flex-wrap justify-center gap-3">
+      <router-link
+        to="/explore"
+        class="nb-btn bg-gradient-to-br from-red-400 to-blue-500 px-4 py-2 text-sm hover:bg-gradient-to-bl"
+      >
+        Explore posts
+      </router-link>
+      <router-link
+        to="/friends"
+        class="nb-btn bg-blue-600 px-4 py-2 text-sm hover:bg-blue-700"
+      >
+        Find people to follow
+      </router-link>
+    </div>
   </div>
   <div v-else>
     <div v-for="item in postsAndShares" :key="item.data.id">
@@ -201,4 +260,11 @@ export default {
       />
     </div>
   </div>
+  <Pagination
+    :page="page"
+    :totalPages="totalPages"
+    :hasNext="hasNext"
+    :disabled="isLoading"
+    @change="changePage"
+  />
 </template>
