@@ -66,6 +66,7 @@ export default {
       this.$router.push("/login");
     },
     async logout() {
+      this.dropdownOpen = false;
       try {
         await this.$store.dispatch("logout");
         sessionStorage.removeItem("authToken");
