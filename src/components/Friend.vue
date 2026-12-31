@@ -10,6 +10,7 @@ export default {
     userName: { type: String, required: true },
     profilePhoto: { type: String, required: true },
   },
+  emits: ["followChanged"],
   computed: {
     // Use Vuex to get the follow state globally
     ...mapGetters(["isFollowing"]),
@@ -75,6 +76,7 @@ export default {
             userName: this.userName,
             type: "decrement",
           });
+          this.announceChange(false);
         } else {
           // Follow
           await axios.post(
@@ -91,10 +93,20 @@ export default {
             userName: this.userName,
             type: "increment",
           });
+          this.announceChange(true);
         }
       } catch (error) {
         console.error("Error toggling follow status:", error);
       }
+    },
+
+    announceChange(isFollowing) {
+      this.$emit("followChanged", {
+        id: this.followedId,
+        userName: this.userName,
+        profilePhoto: this.profilePhoto,
+        isFollowing,
+      });
     },
 
     navigateToProfile() {
@@ -109,19 +121,19 @@ export default {
 
 <template>
   <div
-    class="nb-card mb-4 flex items-center justify-between gap-3 p-3 shadow-block-sm shadow-blue-600 dark:shadow-blue-500"
+    class="nb-card mb-4 flex items-center justify-between gap-3 p-2 shadow-block-sm sm:p-3 shadow-blue-600 dark:shadow-blue-500"
   >
     <div
       class="flex min-w-0 cursor-pointer items-center gap-3 sm:gap-4"
       @click="navigateToProfile"
     >
       <img
-        class="nb-outline h-14 w-14 shrink-0 object-cover"
+        class="nb-outline h-11 w-11 shrink-0 object-cover sm:h-14 sm:w-14"
         :src="profilePhoto"
         alt="profile picture"
       />
       <p
-        class="min-w-0 font-display text-lg font-bold text-slate-900 [overflow-wrap:anywhere] dark:text-white sm:text-xl"
+        class="min-w-0 font-display text-base font-bold text-slate-900 [overflow-wrap:anywhere] dark:text-white sm:text-xl"
       >
         {{ userName }}
       </p>
@@ -129,7 +141,7 @@ export default {
     <button
       @click="toggleFollow"
       type="button"
-      class="nb-btn mr-1 shrink-0 px-3 py-2 hover:bg-gradient-to-bl sm:px-4"
+      class="nb-btn mr-1 shrink-0 px-2.5 py-2 text-sm hover:bg-gradient-to-bl sm:px-4 sm:text-base"
       :class="
         isFollowingState
           ? 'bg-blue-600'

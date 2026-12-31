@@ -1,6 +1,7 @@
 <script>
 import PageHeader from "../components/PageHeader.vue";
 import Friend from "../components/Friend.vue";
+import UserSearch from "../components/UserSearch.vue";
 import axios from "../axios";
 import { decodeToken } from "../utilities/JwtHelper";
 
@@ -8,6 +9,7 @@ export default {
   components: {
     PageHeader,
     Friend,
+    UserSearch,
   },
   data() {
     return {
@@ -36,7 +38,7 @@ export default {
   methods: {
     isFollowing(userName) {
       const followingUser = this.followingList.find(
-        (friend) => friend.userName === userName
+        (friend) => friend.userName === userName,
       );
       return !!followingUser;
     },
@@ -48,7 +50,7 @@ export default {
             headers: {
               Authorization: `Bearer ${sessionStorage.getItem("authToken")}`,
             },
-          }
+          },
         );
         this.followersList = followersResponse.data;
 
@@ -58,7 +60,7 @@ export default {
             headers: {
               Authorization: `Bearer ${sessionStorage.getItem("authToken")}`,
             },
-          }
+          },
         );
         this.followingList = followingResponse.data;
       } catch (error) {
@@ -78,10 +80,19 @@ export default {
       }
     },
 
+    handleFollowChanged({ id, userName, profilePhoto, isFollowing }) {
+      const listed = this.followingList.some((friend) => friend.id === id);
+      if (isFollowing && !listed) {
+        this.followingList = [
+          ...this.followingList,
+          { id, userName, profilePhoto },
+        ];
+      }
+    },
     updateFollowList(followedId, isFollowing) {
       if (this.activeTab === "following" && !isFollowing) {
         this.followingList = this.followingList.filter(
-          (friend) => friend.id !== followedId
+          (friend) => friend.id !== followedId,
         );
       }
     },
@@ -93,10 +104,7 @@ export default {
       return url.startsWith("http") ? url : `${baseUrl}${url}`;
     },
     getTabClass(isActive) {
-      return [
-        "nb-tab",
-        isActive ? "nb-tab-active" : "nb-tab-idle",
-      ];
+      return ["nb-tab", isActive ? "nb-tab-active" : "nb-tab-idle"];
     },
   },
 };
@@ -109,12 +117,10 @@ export default {
     icon="user-group"
   />
 
+  <UserSearch @followChanged="handleFollowChanged" />
+
   <div class="mb-6 border-b-2 border-slate-900 dark:border-slate-200">
-    <ul
-      class="flex flex-wrap gap-2"
-      id="default-styled-tab"
-      role="tablist"
-    >
+    <ul class="flex flex-wrap gap-2" id="default-styled-tab" role="tablist">
       <li role="presentation">
         <button
           @click="activeTab = 'following'"
