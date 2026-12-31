@@ -3,6 +3,7 @@ import axios from "../axios";
 import FormMessage from "./FormMessage.vue";
 import { getErrorMessage } from "../utilities/errors";
 import ImagePicker from "./ImagePicker.vue";
+import { PRODUCT_CATEGORIES } from "../utilities/categories";
 
 export default {
   name: "CreateProduct",
@@ -10,6 +11,8 @@ export default {
   data() {
     return {
       title: "",
+      category: "",
+      categories: PRODUCT_CATEGORIES,
       images: [],
       price: "",
       message: "",
@@ -19,6 +22,7 @@ export default {
   methods: {
     clearForm() {
       this.title = "";
+      this.category = "";
       this.images = [];
       this.price = "";
     },
@@ -28,6 +32,11 @@ export default {
 
       if (!sessionStorage.getItem("authToken")) {
         this.$store.commit("showAccountToast", "list products");
+        return;
+      }
+
+      if (!this.category) {
+        this.message = "Please choose a category.";
         return;
       }
 
@@ -41,6 +50,7 @@ export default {
 
         const formData = new FormData();
         formData.append("Title", this.title);
+        formData.append("Category", this.category);
         this.images.forEach((image) => formData.append("ImageUrl", image));
         formData.append("Price", formattedPrice);
 
@@ -86,6 +96,23 @@ export default {
           placeholder="Title"
         ></textarea>
       </div>
+    </div>
+    <div class="my-4">
+      <label
+        for="productCategory"
+        class="nb-label mb-2 block text-slate-700 dark:text-slate-300"
+        >Category</label
+      >
+      <select
+        id="productCategory"
+        v-model="category"
+        class="nb-input block w-full py-2 pl-3 pr-9 sm:max-w-md sm:text-sm sm:leading-6"
+      >
+        <option value="" disabled>Choose a category</option>
+        <option v-for="option in categories" :key="option">
+          {{ option }}
+        </option>
+      </select>
     </div>
     <div class="my-4">
       <p class="nb-label mb-2 text-slate-700 dark:text-slate-300">

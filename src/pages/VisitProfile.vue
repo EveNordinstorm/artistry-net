@@ -218,6 +218,7 @@ export default {
               :userName="product.userName"
               :profilePhoto="constructAbsoluteUrl(product.profilePhoto)"
               :title="product.title"
+            :category="product.category"
               :imageUrl="constructAbsoluteUrl(product.imageUrl)"
               :imageUrls="product.imageUrls"
               :price="product.price"

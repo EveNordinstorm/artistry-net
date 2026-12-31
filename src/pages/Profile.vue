@@ -163,6 +163,11 @@ export default {
         this.isLoading = false;
       }
     },
+    handleProductUpdated(changes) {
+      this.products = this.products.map((product) =>
+        product.id === changes.id ? { ...product, ...changes } : product
+      );
+    },
     handleProductDeleted(productId) {
       this.products = this.products.filter((item) => item.id !== productId);
     },
@@ -277,6 +282,7 @@ export default {
             :userName="product.userName"
             :profilePhoto="product.profilePhoto"
             :title="product.title"
+            :category="product.category"
             :imageUrl="product.imageUrl"
             :imageUrls="product.imageUrls"
             :price="product.price"
@@ -285,6 +291,7 @@ export default {
               currentUser && product.userName === currentUser.userName
             "
             @productDeleted="handleProductDeleted"
+            @productUpdated="handleProductUpdated"
           />
         </div>
       </div>

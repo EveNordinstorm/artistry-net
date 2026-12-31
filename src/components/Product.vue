@@ -1,11 +1,12 @@
 <script>
 import axios from "../axios";
 import ImageCarousel from "./ImageCarousel.vue";
+import EditProductModal from "./EditProductModal.vue";
 import { resolveImages } from "../utilities/images";
 
 export default {
   name: "Product",
-  components: { ImageCarousel },
+  components: { EditProductModal, ImageCarousel },
   props: {
     userName: {
       type: String,
@@ -14,6 +15,10 @@ export default {
     profilePhoto: {
       type: String,
       required: true,
+    },
+    category: {
+      type: String,
+      default: "",
     },
     title: {
       type: String,
@@ -48,6 +53,7 @@ export default {
     return {
       user: null,
       showConfirm: false,
+      showEdit: false,
     };
   },
   computed: {
@@ -72,6 +78,12 @@ export default {
       } else {
         this.$router.push({ name: "VisitProfile", params: { userName } });
       }
+    },
+
+    handleSaved(changes) {
+      this.showEdit = false;
+      this.$emit("productUpdated", changes);
+      this.$store.commit("showToast", "Product updated");
     },
 
     confirmDelete() {
@@ -115,11 +127,19 @@ export default {
     />
     <div class="flex flex-1 flex-col p-4">
       <div class="flex items-start justify-between gap-3">
-        <p
-          class="min-w-0 break-words font-display text-xl font-bold leading-tight text-slate-900 dark:text-white"
-        >
-          {{ title }}
-        </p>
+        <div class="min-w-0">
+          <p
+            v-if="category"
+            class="nb-label mb-1 text-blue-700 dark:text-blue-300"
+          >
+            {{ category }}
+          </p>
+          <p
+            class="break-words font-display text-xl font-bold leading-tight text-slate-900 dark:text-white"
+          >
+            {{ title }}
+          </p>
+        </div>
         <p
           class="nb-outline shrink-0 bg-blue-600 px-3 py-1 font-display text-lg font-bold text-white"
         >
@@ -146,6 +166,14 @@ export default {
         >
           Shop Now
         </button>
+        <button
+          v-if="canDelete"
+          type="button"
+          class="nb-btn bg-blue-600 px-4 py-2 text-sm hover:bg-blue-700"
+          @click="showEdit = true"
+        >
+          Edit
+        </button>
         <!-- Delete Button -->
         <button
           v-if="canDelete"
@@ -155,6 +183,13 @@ export default {
           Delete
         </button>
       </div>
+
+      <EditProductModal
+        v-if="showEdit"
+        :product="{ id: productId, title, category, price }"
+        @close="showEdit = false"
+        @saved="handleSaved"
+      />
 
       <!-- Confirmation Popup -->
       <div
