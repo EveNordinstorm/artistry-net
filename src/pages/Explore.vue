@@ -2,8 +2,10 @@
 import PageHeader from "../components/PageHeader.vue";
 import Post from "../components/Post.vue";
 import FormMessage from "../components/FormMessage.vue";
+import Pagination from "../components/Pagination.vue";
 import axios from "../axios";
 import { getErrorMessage } from "../utilities/errors";
+import { pageFromQuery, readPaging } from "../utilities/paging";
 
 const PAGE_SIZE = 24;
 const TYPING_DELAY = 350;
@@ -14,6 +16,7 @@ export default {
     PageHeader,
     Post,
     FormMessage,
+    Pagination,
   },
   data() {
     const { search } = this.$route.query;
@@ -23,7 +26,8 @@ export default {
       term: "",
       posts: [],
       page: 1,
-      hasMore: false,
+      totalPages: null,
+      hasNext: false,
       isLoading: true,
       error: "",
       typingDelay: TYPING_DELAY,
@@ -38,7 +42,7 @@ export default {
   },
   created() {
     this.latestRequest = 0;
-    this.fetchPosts();
+    this.fetchPosts(pageFromQuery(this.$route.query));
   },
   beforeUnmount() {
     clearTimeout(this.timer);
@@ -54,17 +58,27 @@ export default {
       const request = ++this.latestRequest;
       this.isLoading = true;
       this.error = "";
-      if (page === 1) {
-        this.$router.replace({ query: term ? { search: term } : {} });
-      }
+      this.$router.replace({
+        query: {
+          ...(term ? { search: term } : {}),
+          ...(page > 1 ? { page } : {}),
+        },
+      });
 
       try {
-        const { data } = await axios.get("/posts", {
+        const response = await axios.get("/posts", {
           params: { search: term || undefined, page, pageSize: PAGE_SIZE },
         });
         if (request !== this.latestRequest) return;
 
-        const found = data
+        const paging = readPaging(response, page, PAGE_SIZE);
+        // A page past the end
+        if (!response.data.length && page > 1) {
+          this.fetchPosts(Math.min(paging.totalPages || 1, page - 1));
+          return;
+        }
+
+        const found = response.data
           .map((post) => ({
             ...post,
             profilePhoto: `${import.meta.env.VITE_API_BASE_URL}${
@@ -77,18 +91,11 @@ export default {
           }))
           .sort((a, b) => new Date(b.postDateTime) - new Date(a.postDateTime));
 
-        this.posts =
-          page === 1
-            ? found
-            : [
-                ...this.posts,
-                ...found.filter(
-                  (post) => !this.posts.some((shown) => shown.id === post.id),
-                ),
-              ];
+        this.posts = found;
         this.term = term;
         this.page = page;
-        this.hasMore = data.length === PAGE_SIZE;
+        this.totalPages = paging.totalPages;
+        this.hasNext = paging.hasNext;
       } catch (error) {
         if (request !== this.latestRequest) return;
         console.error("Error fetching posts:", error);
@@ -99,6 +106,10 @@ export default {
       } finally {
         if (request === this.latestRequest) this.isLoading = false;
       }
+    },
+    changePage(page) {
+      this.fetchPosts(page);
+      window.scrollTo({ top: 0 });
     },
     handlePostDeleted(postId) {
       this.posts = this.posts.filter((post) => post.id !== postId);
@@ -190,13 +201,12 @@ export default {
   >
     Loading...
   </p>
-  <div v-else-if="hasMore" class="mt-8 flex justify-center">
-    <button
-      type="button"
-      class="nb-btn bg-blue-600 px-6 py-2.5 hover:bg-blue-700"
-      @click="fetchPosts(page + 1)"
-    >
-      Load more
-    </button>
-  </div>
+
+  <Pagination
+    :page="page"
+    :totalPages="totalPages"
+    :hasNext="hasNext"
+    :disabled="isLoading"
+    @change="changePage"
+  />
 </template>

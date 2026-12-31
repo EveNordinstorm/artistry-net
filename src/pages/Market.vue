@@ -3,8 +3,10 @@ import PageHeader from "../components/PageHeader.vue";
 import Product from "../components/Product.vue";
 import ProductFilters from "../components/ProductFilters.vue";
 import FormMessage from "../components/FormMessage.vue";
+import Pagination from "../components/Pagination.vue";
 import axios from "../axios";
 import { getErrorMessage } from "../utilities/errors";
+import { pageFromQuery, readPaging } from "../utilities/paging";
 
 const PAGE_SIZE = 12;
 const FILTERS = ["search", "category", "minPrice", "maxPrice"];
@@ -16,12 +18,14 @@ export default {
     Product,
     ProductFilters,
     FormMessage,
+    Pagination,
   },
   data() {
     return {
       products: [],
       page: 1,
-      hasMore: false,
+      totalPages: null,
+      hasNext: false,
       isLoading: true,
       error: null,
       currentUser: null,
@@ -39,15 +43,15 @@ export default {
       });
       return filters;
     },
-    filterKey() {
-      return JSON.stringify(this.filters);
+    viewKey() {
+      return JSON.stringify([this.filters, pageFromQuery(this.$route.query)]);
     },
     hasFilters() {
       return Object.keys(this.filters).length > 0;
     },
   },
   watch: {
-    filterKey() {
+    viewKey() {
       if (this.$route.path === "/market") this.fetchProducts();
     },
   },
@@ -56,19 +60,27 @@ export default {
     this.fetchProducts();
   },
   methods: {
-    async fetchProducts(page = 1) {
+    async fetchProducts() {
+      const page = pageFromQuery(this.$route.query);
       // Only the newest request may update the page
       const request = ++this.latestRequest;
       this.isLoading = true;
       this.error = null;
 
       try {
-        const { data } = await axios.get("/products", {
+        const response = await axios.get("/products", {
           params: { ...this.filters, page, pageSize: PAGE_SIZE },
         });
         if (request !== this.latestRequest) return;
 
-        const products = data
+        const paging = readPaging(response, page, PAGE_SIZE);
+        // A page past the end
+        if (!response.data.length && page > 1) {
+          this.changePage(Math.min(paging.totalPages || 1, page - 1));
+          return;
+        }
+
+        const products = response.data
           .map((product) => ({
             ...product,
             profilePhoto: `${import.meta.env.VITE_API_BASE_URL}${
@@ -78,18 +90,10 @@ export default {
           }))
           .sort((a, b) => b.id - a.id);
 
-        this.products =
-          page === 1
-            ? products
-            : [
-                ...this.products,
-                ...products.filter(
-                  (product) =>
-                    !this.products.some((shown) => shown.id === product.id),
-                ),
-              ];
+        this.products = products;
         this.page = page;
-        this.hasMore = data.length === PAGE_SIZE;
+        this.totalPages = paging.totalPages;
+        this.hasNext = paging.hasNext;
       } catch (error) {
         if (request !== this.latestRequest) return;
         console.error("Error fetching products:", error);
@@ -103,6 +107,12 @@ export default {
     },
     applyFilters(filters) {
       this.$router.replace({ query: filters });
+    },
+    changePage(page) {
+      this.$router.replace({
+        query: { ...this.filters, ...(page > 1 ? { page } : {}) },
+      });
+      window.scrollTo({ top: 0 });
     },
     handleProductUpdated(changes) {
       this.products = this.products.map((product) =>
@@ -178,13 +188,12 @@ export default {
   >
     Loading...
   </p>
-  <div v-else-if="hasMore" class="mt-8 flex justify-center">
-    <button
-      type="button"
-      class="nb-btn bg-blue-600 px-6 py-2.5 hover:bg-blue-700"
-      @click="fetchProducts(page + 1)"
-    >
-      Load more
-    </button>
-  </div>
+
+  <Pagination
+    :page="page"
+    :totalPages="totalPages"
+    :hasNext="hasNext"
+    :disabled="isLoading"
+    @change="changePage"
+  />
 </template>
