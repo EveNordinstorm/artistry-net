@@ -7,6 +7,7 @@ import FormMessage from "../components/FormMessage.vue";
 import Pagination from "../components/Pagination.vue";
 import axios from "../axios";
 import { getErrorMessage } from "../utilities/errors";
+import { isHidden } from "../utilities/stock";
 import { pageFromQuery, readPaging } from "../utilities/paging";
 
 const PAGE_SIZE = 12;
@@ -117,9 +118,11 @@ export default {
       window.scrollTo({ top: 0 });
     },
     handleProductUpdated(changes) {
-      this.products = this.products.map((product) =>
-        product.id === changes.id ? { ...product, ...changes } : product,
-      );
+      this.products = this.products
+        .map((product) =>
+          product.id === changes.id ? { ...product, ...changes } : product,
+        )
+        .filter((product) => !isHidden(product));
     },
     handleProductDeleted(productId) {
       this.products = this.products.filter((item) => item.id !== productId);
@@ -167,6 +170,9 @@ export default {
       :imageUrls="product.imageUrls"
       :price="product.price"
       :productId="product.id"
+      :quantity="product.quantity"
+      :whenSoldOut="product.whenSoldOut"
+      :isListed="product.isListed"
       :canDelete="currentUser && product.userName === currentUser.userName"
       @productDeleted="handleProductDeleted"
       @productUpdated="handleProductUpdated"

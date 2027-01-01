@@ -3,12 +3,14 @@ import axios from "../axios";
 import FormMessage from "./FormMessage.vue";
 import { getErrorMessage } from "../utilities/errors";
 import { PRODUCT_CATEGORIES } from "../utilities/categories";
+import { SOLD_OUT_OPTIONS, isHidden } from "../utilities/stock";
 
 export default {
   name: "EditProductModal",
   components: { FormMessage },
   props: {
     product: { type: Object, required: true },
+    relist: { type: Boolean, default: false },
   },
   emits: ["close", "saved"],
   data() {
@@ -16,10 +18,26 @@ export default {
       title: this.product.title,
       category: this.product.category || "",
       price: this.product.price,
+      quantity: this.product.quantity ?? 1,
+      whenSoldOut: this.product.whenSoldOut || "Hide",
+      isListed: this.relist || this.product.isListed !== false,
+      soldOutOptions: SOLD_OUT_OPTIONS,
       categories: PRODUCT_CATEGORIES,
       message: "",
       saving: false,
     };
+  },
+  computed: {
+    stock() {
+      return {
+        quantity: Number(this.quantity),
+        whenSoldOut: this.whenSoldOut,
+        isListed: this.isListed,
+      };
+    },
+    willBeHidden() {
+      return isHidden(this.stock);
+    },
   },
   mounted() {
     this.$refs.title.focus();
@@ -43,10 +61,22 @@ export default {
         return;
       }
 
+      if (this.quantity === "" || !Number.isInteger(this.stock.quantity) || this.stock.quantity < 0) {
+        this.message = "Please enter a whole number of 0 or more for stock.";
+        return;
+      }
+      if (this.relist && this.willBeHidden) {
+        this.message = this.isListed
+          ? "To re-list, add stock or choose what buyers see when it's sold out."
+          : 'To re-list, tick "Show on Market".';
+        return;
+      }
+
       const changes = {
         title,
         category: this.category,
         price: Number(Number(this.price).toFixed(2)),
+        ...this.stock,
       };
 
       this.saving = true;
@@ -89,7 +119,7 @@ export default {
         id="editProductHeading"
         class="mb-4 font-display text-2xl font-bold text-slate-900 dark:text-white"
       >
-        Edit Product
+        {{ relist ? "Re-list Product" : "Edit Product" }}
       </h2>
       <form @submit.prevent="save">
         <label
@@ -134,6 +164,54 @@ export default {
           class="nb-input block w-full py-2 pl-3 font-semibold sm:text-sm sm:leading-6"
         />
 
+        <label for="editProductQuantity" class="nb-label mb-1.5 mt-4 block text-slate-700 dark:text-slate-300"
+          >Stock</label
+        >
+        <input
+          id="editProductQuantity"
+          v-model="quantity"
+          type="number"
+          min="0"
+          step="1"
+          class="nb-input block w-full py-2 pl-3 font-semibold sm:text-sm sm:leading-6"
+        />
+
+        <label for="editProductSoldOut" class="nb-label mb-1.5 mt-4 block text-slate-700 dark:text-slate-300"
+          >When sold out</label
+        >
+        <select
+          id="editProductSoldOut"
+          v-model="whenSoldOut"
+          class="nb-input block w-full py-2 pl-3 pr-9 sm:text-sm sm:leading-6"
+        >
+          <option
+            v-for="option in soldOutOptions"
+            :key="option.value"
+            :value="option.value"
+          >
+            {{ option.label }}
+          </option>
+        </select>
+
+        <label
+          class="mt-4 flex items-center gap-2 font-bold text-slate-900 dark:text-white"
+        >
+          <input
+            id="editProductListed"
+            v-model="isListed"
+            type="checkbox"
+            class="h-5 w-5 rounded-none border-2 border-slate-900 text-blue-600 focus:ring-blue-300 dark:border-slate-200"
+          />
+          Show on Market
+        </label>
+        <p
+          v-if="willBeHidden && !relist"
+          class="mt-2 text-sm text-slate-600 dark:text-slate-400"
+        >
+          This listing will be taken down. It stays in your profile, where
+          only you can see it and re-list it.
+        </p>
+
         <div class="mt-6 flex justify-end">
           <button
             type="button"
@@ -147,7 +225,7 @@ export default {
             class="nb-btn bg-blue-600 px-4 py-2 hover:bg-blue-700 disabled:opacity-60"
             :disabled="saving"
           >
-            Save
+            {{ relist ? "Re-list" : "Save" }}
           </button>
         </div>
         <FormMessage v-if="message" :message="message" />

@@ -5,6 +5,7 @@ import Product from "../components/Product.vue";
 import Post from "../components/Post.vue";
 import SharedPost from "../components/SharedPost.vue";
 import axios from "../axios";
+import { isHidden } from "../utilities/stock";
 
 export default {
   name: "Profile",
@@ -24,6 +25,21 @@ export default {
     };
   },
   computed: {
+    productGroups() {
+      const listed = this.products.filter((product) => !isHidden(product));
+      const hidden = this.products.filter((product) => isHidden(product));
+      const groups = [];
+      if (listed.length) groups.push({ key: "listed", items: listed });
+      if (hidden.length) {
+        groups.push({
+          key: "hidden",
+          heading: "Not listed",
+          note: "Only you can see these. Re-list them, or delete them for good.",
+          items: hidden,
+        });
+      }
+      return groups;
+    },
     ...mapGetters(["user"]),
     bio() {
       return this.user.bio;
@@ -275,29 +291,44 @@ export default {
       role="tabpanel"
       aria-labelledby="products-tab"
     >
-      <div v-if="products.length" class="grid gap-6 xl:grid-cols-2">
-        <div v-for="product in products" :key="product.id">
-          <Product
-            :userId="product.userId"
-            :userName="product.userName"
-            :profilePhoto="product.profilePhoto"
-            :title="product.title"
-            :category="product.category"
-            :imageUrl="product.imageUrl"
-            :imageUrls="product.imageUrls"
-            :price="product.price"
-            :productId="product.id"
-            :canDelete="
-              currentUser && product.userName === currentUser.userName
-            "
-            @productDeleted="handleProductDeleted"
-            @productUpdated="handleProductUpdated"
-          />
+      <template v-for="group in productGroups" :key="group.key">
+        <div v-if="group.heading" class="mb-4 mt-10">
+          <h2
+            class="font-display text-2xl font-bold text-slate-900 dark:text-white"
+          >
+            {{ group.heading }}
+          </h2>
+          <p class="mt-1 text-slate-600 dark:text-slate-400">
+            {{ group.note }}
+          </p>
         </div>
-      </div>
-      <div v-else>
-        <p class="text-black dark:text-white">No products available.</p>
-      </div>
+        <div class="grid gap-6 xl:grid-cols-2">
+          <div v-for="product in group.items" :key="product.id">
+            <Product
+              :userId="product.userId"
+              :userName="product.userName"
+              :profilePhoto="product.profilePhoto"
+              :title="product.title"
+              :category="product.category"
+              :imageUrl="product.imageUrl"
+              :imageUrls="product.imageUrls"
+              :price="product.price"
+              :productId="product.id"
+              :quantity="product.quantity"
+              :whenSoldOut="product.whenSoldOut"
+              :isListed="product.isListed"
+              :canDelete="
+                currentUser && product.userName === currentUser.userName
+              "
+              @productDeleted="handleProductDeleted"
+              @productUpdated="handleProductUpdated"
+            />
+          </div>
+        </div>
+      </template>
+      <p v-if="!products.length" class="text-black dark:text-white">
+        No products available.
+      </p>
     </div>
 
     <div

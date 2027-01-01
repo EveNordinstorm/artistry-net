@@ -4,6 +4,7 @@ import FormMessage from "./FormMessage.vue";
 import { getErrorMessage } from "../utilities/errors";
 import ImagePicker from "./ImagePicker.vue";
 import { PRODUCT_CATEGORIES } from "../utilities/categories";
+import { SOLD_OUT_OPTIONS } from "../utilities/stock";
 
 export default {
   name: "CreateProduct",
@@ -15,6 +16,9 @@ export default {
       categories: PRODUCT_CATEGORIES,
       images: [],
       price: "",
+      quantity: 1,
+      whenSoldOut: "Hide",
+      soldOutOptions: SOLD_OUT_OPTIONS,
       message: "",
       published: false,
     };
@@ -25,6 +29,8 @@ export default {
       this.category = "";
       this.images = [];
       this.price = "";
+      this.quantity = 1;
+      this.whenSoldOut = "Hide";
     },
     async createProduct() {
       this.message = "";
@@ -45,6 +51,12 @@ export default {
         return;
       }
 
+      const quantity = Number(this.quantity);
+      if (this.quantity === "" || !Number.isInteger(quantity) || quantity < 1) {
+        this.message = "Please enter a stock of 1 or more.";
+        return;
+      }
+
       try {
         const formattedPrice = parseFloat(this.price).toFixed(2);
 
@@ -53,6 +65,8 @@ export default {
         formData.append("Category", this.category);
         this.images.forEach((image) => formData.append("ImageUrl", image));
         formData.append("Price", formattedPrice);
+        formData.append("Quantity", quantity);
+        formData.append("WhenSoldOut", this.whenSoldOut);
 
         const response = await axios.post("/products", formData, {
           timeout: 60000, // Several photos can take a while to upload
@@ -131,6 +145,43 @@ export default {
         v-model="price"
         placeholder="Price"
       />
+    </div>
+    <div class="my-4 grid gap-4 sm:max-w-md sm:grid-cols-2">
+      <div>
+        <label
+          for="productQuantity"
+          class="nb-label mb-2 block text-slate-700 dark:text-slate-300"
+          >Stock</label
+        >
+        <input
+          id="productQuantity"
+          type="number"
+          min="1"
+          step="1"
+          class="nb-input block w-full py-2 pl-3 font-semibold sm:text-sm sm:leading-6"
+          v-model="quantity"
+        />
+      </div>
+      <div>
+        <label
+          for="productSoldOut"
+          class="nb-label mb-2 block text-slate-700 dark:text-slate-300"
+          >When sold out</label
+        >
+        <select
+          id="productSoldOut"
+          v-model="whenSoldOut"
+          class="nb-input block w-full py-2 pl-3 pr-9 sm:text-sm sm:leading-6"
+        >
+          <option
+            v-for="option in soldOutOptions"
+            :key="option.value"
+            :value="option.value"
+          >
+            {{ option.label }}
+          </option>
+        </select>
+      </div>
     </div>
     <div class="flex justify-end">
       <button
