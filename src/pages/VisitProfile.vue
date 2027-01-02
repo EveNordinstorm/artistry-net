@@ -223,6 +223,9 @@ export default {
               :imageUrls="product.imageUrls"
               :price="product.price"
               :productId="product.id"
+              :quantity="product.quantity"
+              :whenSoldOut="product.whenSoldOut"
+              :isListed="product.isListed"
             />
           </div>
         </div>

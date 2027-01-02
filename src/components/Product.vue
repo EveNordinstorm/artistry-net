@@ -3,10 +3,13 @@ import axios from "../axios";
 import ImageCarousel from "./ImageCarousel.vue";
 import EditProductModal from "./EditProductModal.vue";
 import { resolveImages } from "../utilities/images";
+import { isHidden } from "../utilities/stock";
+import FormMessage from "./FormMessage.vue";
+import { getErrorMessage } from "../utilities/errors";
 
 export default {
   name: "Product",
-  components: { EditProductModal, ImageCarousel },
+  components: { EditProductModal, FormMessage, ImageCarousel },
   props: {
     userName: {
       type: String,
@@ -48,12 +51,26 @@ export default {
       type: Boolean,
       default: false,
     },
+    quantity: {
+      type: Number,
+      default: null,
+    },
+    whenSoldOut: {
+      type: String,
+      default: "Hide",
+    },
+    isListed: {
+      type: Boolean,
+      default: true,
+    },
   },
   data() {
     return {
       user: null,
       showConfirm: false,
       showEdit: false,
+      adding: false,
+      cartError: "",
     };
   },
   computed: {
@@ -62,6 +79,43 @@ export default {
         imageUrls: this.imageUrls,
         imageUrl: this.imageUrl,
       });
+    },
+    stock() {
+      return {
+        quantity: this.quantity,
+        whenSoldOut: this.whenSoldOut,
+        isListed: this.isListed,
+      };
+    },
+    hidden() {
+      return isHidden(this.stock);
+    },
+    soldOut() {
+      return this.quantity === 0;
+    },
+    takesPreOrders() {
+      return this.soldOut && this.whenSoldOut === "PreOrder";
+    },
+    stockLabel() {
+      if (this.hidden) return "Not listed";
+      if (this.takesPreOrders) return "Pre-order";
+      if (this.soldOut) return "Back in stock soon";
+      if (this.quantity !== null && this.quantity <= 5) {
+        return `Only ${this.quantity} left`;
+      }
+      return "";
+    },
+    allInCart() {
+      return (
+        !this.takesPreOrders &&
+        this.quantity > 0 &&
+        this.$store.getters.cartQuantity(this.productId) >= this.quantity
+      );
+    },
+    buyLabel() {
+      if (this.takesPreOrders) return "Pre-order";
+      if (this.soldOut) return "Unavailable";
+      return this.allInCart ? "In your cart" : "Add to cart";
     },
     formattedPrice() {
       return new Intl.NumberFormat("en-GB", {
@@ -80,10 +134,40 @@ export default {
       }
     },
 
+    async addToCart() {
+      if (!sessionStorage.getItem("authToken")) {
+        this.$store.commit("showAccountToast", "add products to your cart");
+        return;
+      }
+      if (this.adding) return;
+      this.adding = true;
+      this.cartError = "";
+      try {
+        await this.$store.dispatch("addToCart", this.productId);
+        this.$store.commit("showToast", "Added to cart");
+      } catch (error) {
+        console.error("Error adding to cart:", error);
+        this.cartError = getErrorMessage(
+          error,
+          "This couldn't be added to your cart. Please try again.",
+        );
+      } finally {
+        this.adding = false;
+      }
+    },
+
     handleSaved(changes) {
+      const wasHidden = this.hidden;
+      const nowHidden = isHidden(changes);
       this.showEdit = false;
       this.$emit("productUpdated", changes);
-      this.$store.commit("showToast", "Product updated");
+
+      let message = "Product updated";
+      if (wasHidden && !nowHidden) message = "Product re-listed";
+      if (!wasHidden && nowHidden) {
+        message = "Listing taken down. You can re-list it from your profile.";
+      }
+      this.$store.commit("showToast", message);
     },
 
     confirmDelete() {
@@ -117,7 +201,12 @@ export default {
 
 <template>
   <article
-    class="nb-card flex h-full flex-col shadow-block shadow-blue-600 dark:shadow-blue-500"
+    class="nb-card flex h-full flex-col shadow-block"
+    :class="
+      hidden
+        ? 'shadow-slate-400 dark:shadow-slate-600'
+        : 'shadow-blue-600 dark:shadow-blue-500'
+    "
   >
     <ImageCarousel
       v-if="images.length"
@@ -160,11 +249,40 @@ export default {
         }}</span>
       </div>
 
+      <p
+        v-if="stockLabel || (canDelete && quantity !== null)"
+        class="nb-label mt-3 flex flex-wrap gap-x-3 gap-y-1"
+      >
+        <span
+          v-if="stockLabel"
+          :class="
+            takesPreOrders
+              ? 'text-blue-700 dark:text-blue-300'
+              : 'text-red-700 dark:text-red-400'
+          "
+          >{{ stockLabel }}</span
+        >
+        <span
+          v-if="canDelete && quantity !== null"
+          class="text-slate-600 dark:text-slate-400"
+          >{{ quantity }} in stock</span
+        >
+      </p>
+
       <div class="mt-auto flex flex-wrap gap-3 pt-4">
         <button
-          class="nb-btn bg-gradient-to-br from-red-400 to-blue-700 px-5 py-2 text-sm hover:bg-gradient-to-bl"
+          v-if="!hidden && !canDelete"
+          type="button"
+          class="nb-btn bg-gradient-to-br from-red-400 to-blue-700 px-5 py-2 text-sm hover:bg-gradient-to-bl disabled:pointer-events-none disabled:bg-slate-400 disabled:bg-none disabled:shadow-none dark:disabled:bg-slate-600"
+          :disabled="adding || allInCart || (soldOut && !takesPreOrders)"
+          @click="addToCart"
         >
-          Shop Now
+          <font-awesome-icon
+            v-if="!soldOut || takesPreOrders"
+            icon="cart-shopping"
+            class="h-4 w-4"
+          />
+          {{ buyLabel }}
         </button>
         <button
           v-if="canDelete"
@@ -172,7 +290,7 @@ export default {
           class="nb-btn bg-blue-600 px-4 py-2 text-sm hover:bg-blue-700"
           @click="showEdit = true"
         >
-          Edit
+          {{ hidden ? "Re-list" : "Edit" }}
         </button>
         <!-- Delete Button -->
         <button
@@ -184,9 +302,12 @@ export default {
         </button>
       </div>
 
+      <FormMessage v-if="cartError" :message="cartError" />
+
       <EditProductModal
         v-if="showEdit"
-        :product="{ id: productId, title, category, price }"
+        :product="{ id: productId, title, category, price, ...stock }"
+        :relist="hidden"
         @close="showEdit = false"
         @saved="handleSaved"
       />

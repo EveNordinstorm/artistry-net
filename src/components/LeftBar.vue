@@ -14,7 +14,11 @@ const groups = [
   [
     { label: "Feed", href: "/", icon: "house" },
     { label: "Explore", href: "/explore", icon: "compass" },
+  ],
+  [
     { label: "Market", href: "/market", icon: "store" },
+    { label: "Cart", href: "/cart", icon: "cart-shopping" },
+    { label: "Orders", href: "/orders", icon: "receipt" },
   ],
   [
     { label: "Friends", href: "/friends", icon: "user-group" },

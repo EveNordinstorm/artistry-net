@@ -10,7 +10,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["isLoggedIn", "user"]),
+    ...mapGetters(["isLoggedIn", "user", "cartCount"]),
     userName() {
       return this.user.userName || "Unknown User";
     },
@@ -21,6 +21,17 @@ export default {
       const profilePhotoPath =
         this.user.profilePhoto || "images/profiles/artistry-net-logo-11.jpg";
       return `${import.meta.env.VITE_API_BASE_URL}${profilePhotoPath}`;
+    },
+  },
+  watch: {
+    isLoggedIn: {
+      immediate: true,
+      handler(loggedIn) {
+        if (!loggedIn) return;
+        this.$store
+          .dispatch("fetchCart")
+          .catch((error) => console.error("Error fetching cart:", error));
+      },
     },
   },
   mounted() {
@@ -138,6 +149,23 @@ export default {
             />
           </button>
 
+          <router-link
+            v-if="isLoggedIn"
+            to="/cart"
+            class="nb-btn relative bg-blue-600 p-2 hover:bg-blue-700"
+            :aria-label="`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`"
+          >
+            <font-awesome-icon
+              icon="cart-shopping"
+              class="block h-6 w-6 text-white"
+            />
+            <span
+              v-if="cartCount"
+              class="absolute -right-2 -top-2 min-w-[1.5rem] border-2 border-slate-900 bg-red-600 px-1 text-center text-xs font-bold leading-5 text-white dark:border-slate-200"
+              >{{ cartCount > 99 ? "99+" : cartCount }}</span
+            >
+          </router-link>
+
           <!-- Login Button -->
           <button
             v-if="!isLoggedIn"
@@ -214,6 +242,18 @@ export default {
                     class="mr-2 h-4 w-4 text-red-600 dark:text-blue-400"
                   />
                   My saved
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/orders"
+                  class="flex items-center py-2 px-4 text-sm hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
+                >
+                  <font-awesome-icon
+                    icon="receipt"
+                    class="mr-2 h-4 w-4 text-red-600 dark:text-blue-400"
+                  />
+                  My orders
                 </a>
               </li>
               <li>
