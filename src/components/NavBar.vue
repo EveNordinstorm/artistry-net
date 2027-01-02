@@ -246,6 +246,18 @@ export default {
               </li>
               <li>
                 <a
+                  href="/orders"
+                  class="flex items-center py-2 px-4 text-sm hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
+                >
+                  <font-awesome-icon
+                    icon="receipt"
+                    class="mr-2 h-4 w-4 text-red-600 dark:text-blue-400"
+                  />
+                  My orders
+                </a>
+              </li>
+              <li>
+                <a
                   @click="logout"
                   class="block cursor-pointer py-2 px-4 text-sm hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
                 >

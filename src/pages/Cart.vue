@@ -1,15 +1,13 @@
 <script>
+import axios from "../axios";
 import PageHeader from "../components/PageHeader.vue";
 import FormMessage from "../components/FormMessage.vue";
 import { getErrorMessage } from "../utilities/errors";
 import { resolveImages } from "../utilities/images";
 import { isHidden } from "../utilities/stock";
+import { formatMoney } from "../utilities/money";
 
 const MAX_PRE_ORDER = 99;
-const money = new Intl.NumberFormat("en-GB", {
-  style: "currency",
-  currency: "GBP",
-});
 
 export default {
   name: "Cart",
@@ -19,6 +17,7 @@ export default {
       isLoading: true,
       error: "",
       busyId: null,
+      checkingOut: false,
     };
   },
   computed: {
@@ -43,8 +42,8 @@ export default {
           max,
           notice,
           image: resolveImages(product)[0],
-          price: money.format(product.price),
-          total: money.format(product.price * quantity),
+          price: formatMoney(product.price),
+          total: formatMoney(product.price * quantity),
         };
       });
     },
@@ -55,7 +54,7 @@ export default {
       return this.buyable.reduce((sum, line) => sum + line.quantity, 0);
     },
     subtotal() {
-      return money.format(
+      return formatMoney(
         this.buyable.reduce(
           (sum, line) => sum + line.product.price * line.quantity,
           0,
@@ -91,6 +90,25 @@ export default {
         );
       } finally {
         this.busyId = null;
+      }
+    },
+    async checkout() {
+      if (this.checkingOut) return;
+      this.checkingOut = true;
+      this.error = "";
+      try {
+        const { data } = await axios.post("/checkout");
+        // Payment happens on Stripe's own page
+        window.location.href = data.url;
+      } catch (error) {
+        console.error("Error starting checkout:", error);
+        this.error = getErrorMessage(
+          error,
+          "Checkout couldn't be started. Please try again.",
+        );
+        this.checkingOut = false;
+        // Stock may have changed since the cart was loaded
+        this.$store.dispatch("fetchCart").catch(() => {});
       }
     },
     setQuantity(line, quantity) {
@@ -257,12 +275,13 @@ export default {
         <button
           type="button"
           class="nb-btn mt-5 w-full bg-gradient-to-r from-red-400 to-red-600 px-5 py-2.5 disabled:pointer-events-none disabled:bg-slate-400 disabled:bg-none disabled:shadow-none dark:disabled:bg-slate-600"
-          disabled
+          :disabled="checkingOut || hasProblems || !buyable.length"
+          @click="checkout"
         >
-          Checkout
+          {{ checkingOut ? "Opening checkout..." : "Checkout" }}
         </button>
         <p class="mt-2 text-center text-sm text-slate-600 dark:text-slate-400">
-          Payment is coming soon.
+          You pay on Stripe's secure test page.
         </p>
       </section>
     </div>

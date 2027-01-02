@@ -20,6 +20,7 @@ import {
   faMinus,
   faMoon,
   faPlus,
+  faReceipt,
   faShare,
   faStore,
   faUser,
@@ -38,6 +39,8 @@ import Likes from "./pages/Likes.vue";
 import Saved from "./pages/Saved.vue";
 import Friends from "./pages/Friends.vue";
 import Cart from "./pages/Cart.vue";
+import CheckoutResult from "./pages/CheckoutResult.vue";
+import Orders from "./pages/Orders.vue";
 import Login from "./pages/Login.vue";
 import store from "./store/index";
 
@@ -77,6 +80,23 @@ const router = createRouter({
       path: "/cart",
       component: Cart,
       meta: { requiresAuth: true, authPrompt: "see your cart" },
+    },
+    {
+      path: "/checkout/success",
+      component: CheckoutResult,
+      props: { outcome: "success" },
+      meta: { requiresAuth: true, authPrompt: "see your order" },
+    },
+    {
+      path: "/checkout/cancelled",
+      component: CheckoutResult,
+      props: { outcome: "cancelled" },
+      meta: { requiresAuth: true, authPrompt: "see your cart" },
+    },
+    {
+      path: "/orders",
+      component: Orders,
+      meta: { requiresAuth: true, authPrompt: "see your orders" },
     },
     { path: "/login", component: Login },
     {
@@ -118,6 +138,7 @@ library.add(
   faMinus,
   faMoon,
   faPlus,
+  faReceipt,
   faShare,
   faStore,
   faUser,
