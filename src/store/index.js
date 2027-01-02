@@ -17,6 +17,7 @@ const store = createStore({
       followingStates: {},
       followerCounts: {},
       toast: null,
+      cart: [],
     };
   },
   mutations: {
@@ -33,6 +34,9 @@ const store = createStore({
     hideToast(state) {
       state.toast = null;
     },
+    setCart(state, items) {
+      state.cart = items;
+    },
     setLoginState(state, isLoggedIn) {
       state.isLoggedIn = isLoggedIn;
     },
@@ -45,6 +49,7 @@ const store = createStore({
     logout(state) {
       state.isLoggedIn = false;
       state.token = null;
+      state.cart = [];
       state.user = {
         userName: "",
         profilePhoto: "",
@@ -87,6 +92,27 @@ const store = createStore({
       commit("logout");
       sessionStorage.removeItem("authToken");
       sessionStorage.removeItem("userData");
+    },
+    async fetchCart({ commit }) {
+      const { data } = await axios.get("/cart");
+      commit("setCart", data);
+    },
+    async addToCart({ commit }, productId) {
+      const { data } = await axios.post("/cart/items", {
+        productId,
+        quantity: 1,
+      });
+      commit("setCart", data);
+    },
+    async setCartQuantity({ commit }, { productId, quantity }) {
+      const { data } = await axios.put(`/cart/items/${productId}`, {
+        quantity,
+      });
+      commit("setCart", data);
+    },
+    async removeFromCart({ commit }, productId) {
+      const { data } = await axios.delete(`/cart/items/${productId}`);
+      commit("setCart", data);
     },
     initializeFollowingStates({ commit }) {
       const savedStates = sessionStorage.getItem("followingStates");
@@ -131,6 +157,10 @@ const store = createStore({
     isLoggedIn: (state) => state.isLoggedIn,
     user: (state) => state.user,
     token: (state) => state.token,
+    cartCount: (state) =>
+      state.cart.reduce((sum, item) => sum + item.quantity, 0),
+    cartQuantity: (state) => (productId) =>
+      state.cart.find((item) => item.productId === productId)?.quantity || 0,
     getFollowerCounts: (state) => (userName) => {
       return (
         state.followerCounts[userName] || {

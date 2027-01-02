@@ -6,6 +6,7 @@ import {
   faArrowUp,
   faBars,
   faBookmark,
+  faCartShopping,
   faCheckCircle,
   faChevronDown,
   faChevronLeft,
@@ -16,6 +17,7 @@ import {
   faHeart,
   faHouse,
   faMagnifyingGlass,
+  faMinus,
   faMoon,
   faPlus,
   faShare,
@@ -35,6 +37,7 @@ import Market from "./pages/Market.vue";
 import Likes from "./pages/Likes.vue";
 import Saved from "./pages/Saved.vue";
 import Friends from "./pages/Friends.vue";
+import Cart from "./pages/Cart.vue";
 import Login from "./pages/Login.vue";
 import store from "./store/index";
 
@@ -70,6 +73,11 @@ const router = createRouter({
       component: Friends,
       meta: { requiresAuth: true, authPrompt: "see your friends" },
     },
+    {
+      path: "/cart",
+      component: Cart,
+      meta: { requiresAuth: true, authPrompt: "see your cart" },
+    },
     { path: "/login", component: Login },
     {
       path: "/register",
@@ -96,6 +104,7 @@ library.add(
   faArrowUp,
   faBars,
   faBookmark,
+  faCartShopping,
   faCheckCircle,
   faChevronDown,
   faChevronLeft,
@@ -106,6 +115,7 @@ library.add(
   faHeart,
   faHouse,
   faMagnifyingGlass,
+  faMinus,
   faMoon,
   faPlus,
   faShare,

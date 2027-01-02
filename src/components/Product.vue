@@ -4,10 +4,12 @@ import ImageCarousel from "./ImageCarousel.vue";
 import EditProductModal from "./EditProductModal.vue";
 import { resolveImages } from "../utilities/images";
 import { isHidden } from "../utilities/stock";
+import FormMessage from "./FormMessage.vue";
+import { getErrorMessage } from "../utilities/errors";
 
 export default {
   name: "Product",
-  components: { EditProductModal, ImageCarousel },
+  components: { EditProductModal, FormMessage, ImageCarousel },
   props: {
     userName: {
       type: String,
@@ -67,6 +69,8 @@ export default {
       user: null,
       showConfirm: false,
       showEdit: false,
+      adding: false,
+      cartError: "",
     };
   },
   computed: {
@@ -101,9 +105,17 @@ export default {
       }
       return "";
     },
+    allInCart() {
+      return (
+        !this.takesPreOrders &&
+        this.quantity > 0 &&
+        this.$store.getters.cartQuantity(this.productId) >= this.quantity
+      );
+    },
     buyLabel() {
       if (this.takesPreOrders) return "Pre-order";
-      return this.soldOut ? "Unavailable" : "Shop Now";
+      if (this.soldOut) return "Unavailable";
+      return this.allInCart ? "In your cart" : "Add to cart";
     },
     formattedPrice() {
       return new Intl.NumberFormat("en-GB", {
@@ -119,6 +131,28 @@ export default {
         this.$router.push({ path: "/profile" });
       } else {
         this.$router.push({ name: "VisitProfile", params: { userName } });
+      }
+    },
+
+    async addToCart() {
+      if (!sessionStorage.getItem("authToken")) {
+        this.$store.commit("showAccountToast", "add products to your cart");
+        return;
+      }
+      if (this.adding) return;
+      this.adding = true;
+      this.cartError = "";
+      try {
+        await this.$store.dispatch("addToCart", this.productId);
+        this.$store.commit("showToast", "Added to cart");
+      } catch (error) {
+        console.error("Error adding to cart:", error);
+        this.cartError = getErrorMessage(
+          error,
+          "This couldn't be added to your cart. Please try again.",
+        );
+      } finally {
+        this.adding = false;
       }
     },
 
@@ -237,11 +271,17 @@ export default {
 
       <div class="mt-auto flex flex-wrap gap-3 pt-4">
         <button
-          v-if="!hidden"
+          v-if="!hidden && !canDelete"
           type="button"
           class="nb-btn bg-gradient-to-br from-red-400 to-blue-700 px-5 py-2 text-sm hover:bg-gradient-to-bl disabled:pointer-events-none disabled:bg-slate-400 disabled:bg-none disabled:shadow-none dark:disabled:bg-slate-600"
-          :disabled="soldOut && !takesPreOrders"
+          :disabled="adding || allInCart || (soldOut && !takesPreOrders)"
+          @click="addToCart"
         >
+          <font-awesome-icon
+            v-if="!soldOut || takesPreOrders"
+            icon="cart-shopping"
+            class="h-4 w-4"
+          />
           {{ buyLabel }}
         </button>
         <button
@@ -261,6 +301,8 @@ export default {
           Delete
         </button>
       </div>
+
+      <FormMessage v-if="cartError" :message="cartError" />
 
       <EditProductModal
         v-if="showEdit"
